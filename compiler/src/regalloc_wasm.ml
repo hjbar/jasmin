@@ -925,53 +925,43 @@ let two_phase_coloring
         (string_of_kind (kind_of_type Arch.reg_size x.v_kind x.v_ty))
   | _, _ -> ()
   end;
+  let counter = ref 0 in
+  let pool = ref registers in
   List.iter (fun i ->
-      let has_no_conflict v = does_not_conflict i cnf a v in
-      match List.filter has_no_conflict registers with
-      | [] ->
-         if !Glob_options.verbosity > 0 then
-         let pv = Printer.pp_dvar ~debug:true in
-         let ppvl fmt = List.iter @@ Format.fprintf fmt "\n    %a" pv in
-         let pp_conflicts fmt c =
-           let unallocated =
-             IntSet.fold (fun i xs ->
-                 match A.find i a with
-                 | Some r ->
-                   Format.fprintf fmt " - register %a%a\n"
-                     (Printer.pp_var ~debug:false) r
-                     ppvl (fst (Hashtbl.find variables i));
-                   xs
-                 | None -> i :: xs)
-               c
-               []
-           in
-           if unallocated <> [] then begin
-             Format.fprintf fmt " - variables not allocated yet";
-             List.iter (fun i -> ppvl fmt (fst (Hashtbl.find variables i))) unallocated
-           end
-         in
-         let c = get_conflicts i cnf in
-         hierror_reg ~loc:Lnone "no more free register to allocate variable:%a\nConflicts with:\n%a"
-           ppvl (fst (Hashtbl.find variables i))
-           pp_conflicts c
-         else hierror_reg ~loc:Lnone "cannot solve the register allocation problem."
-      | regs ->
-        let names = snd (Hashtbl.find variables i) in
-        (* Any register in [regs] is valid: the choice made here is arbitrary. *)
-        let y =
-          match get_friend_registers fr a i regs with
-          | y -> y
-          | exception Not_found ->
-             (* Pick a register that is currently allocated to a maximal number of variables with the same name. *)
-             let same_names r = A.rfind r a |> snd |> Ss.inter names in
-             let y, _ =
-               regs
-               |> List.map (fun r -> r, Ss.cardinal (same_names r))
-               |> List.max ~cmp:(fun (_, x) (_, y) -> Stdlib.Int.compare x y)
-             in y
+    let has_no_conflict v = does_not_conflict i cnf a v in
+    let available = List.filter has_no_conflict !pool in
+    let regs =
+      if available == [] then begin
+        let some_register = List.hd registers in
+        incr counter;
+        let fresh = V.mk (Format.asprintf "register_%d" !counter) some_register.v_kind some_register.v_ty L._dummy [] in
+        pool := !pool @ [ fresh ];
+        [ fresh ]
+      end
+    else available
+    in
+    let names = snd (Hashtbl.find variables i) in
+    (* Any register in [regs] is valid: the choice made here is arbitrary. *)
+    let y =
+      match get_friend_registers fr a i regs with
+      | y -> y
+      | exception Not_found ->
+        let regs =
+          let is_callee_saved r = List.mem r Arch.callee_save_vars in
+          let calle_saved, volatile = List.partition is_callee_saved regs in
+          if volatile = [] then calle_saved else volatile
         in
-        A.set ~names i y a
-    ) schedule
+        (* Pick a register that is currently allocated to a maximal number of variables with the same name. *)
+        let same_names r = A.rfind r a |> snd |> Ss.inter names in
+        let y, _ =
+          regs
+          |> List.map (fun r -> r, Ss.cardinal (same_names r))
+          |> List.max ~cmp:(fun (_, x) (_, y) -> Stdlib.Int.compare x y)
+        in
+        y
+    in
+    A.set ~names i y a
+  ) schedule
 
 let check_allocated
       (vars: (int, varset) Hashtbl.t)
