@@ -135,6 +135,7 @@ compiler/wasm_extra.v
 compiler/wasm_params.v
 compiler/wasm_params_core.v
 compiler/wasm_params_common.v
+compiler/wasm_cast.v
 compiler/wint_int.v
 compiler/wint_word.v
 compiler/wint_word_proof.v

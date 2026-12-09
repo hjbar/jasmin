@@ -39,7 +39,8 @@ Require Import
   tunneling
   unrolling
   wsize
-  wint_word.
+  wint_word
+  wasm_cast.
 
 Require
   merge_varmaps.
@@ -115,7 +116,8 @@ Variant compiler_step :=
   | Linearization               : compiler_step
   | StackZeroization            : compiler_step
   | Tunneling                   : compiler_step
-  | Assembly                    : compiler_step.
+  | Assembly                    : compiler_step
+  | WasmCast                    : compiler_step.
 
 (* This is a list of the compiler passes. It is defined in Coq so that we can
    show that it is exhaustive (cf. [compiler_step_list_complete]).
@@ -153,6 +155,7 @@ Definition compiler_step_list := [::
   ; StackZeroization
   ; Tunneling
   ; Assembly
+  ; WasmCast
 ].
 
 HB.instance Definition _ := hasDecEq.Build compiler_step compiler_step_eqb_OK.
@@ -417,6 +420,9 @@ Definition compiler_front_end (entries: seq funname) (p: uprog) : cexec _sprog :
   in
   Let pd := compiler_third_part returned_params ps in
   *)
+
+  let ps := wasm_cast.wasm_cast_prog ps in
+  let ps : sprog := cparams.(print_sprog) WasmCast ps in
 
   ok ps.
 

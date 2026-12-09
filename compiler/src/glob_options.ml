@@ -175,6 +175,7 @@ let print_strings = function
   | Compiler.StackZeroization            -> "stackzero", "stack zeroization"
   | Compiler.Tunneling                   -> "tunnel"   , "tunneling"
   | Compiler.Assembly                    -> "asm"      , "generation of assembly"
+  | Compiler.WasmCast                    -> "wasmcast" , "explicit the implicit casts for compilation to WASM"
 
 let compiler_step_symbol =
   List.map (fun s -> fst (print_strings s)) Compiler.compiler_step_list

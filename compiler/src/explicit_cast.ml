@@ -55,51 +55,45 @@ let ext_op ~(desired : 'len gty) ~(base : 'len gty) (expr : 'len gexpr) : 'len g
 (* -------------------------------------------------------------------- *)
 
 let rec explicit_expr (desired : 'len gty) : 'len gexpr -> 'len gexpr = function
-  | Pconst _z as expr ->
+  | Pconst _ as expr ->
     let base = Bty Int in
 
     ext_op ~desired ~base expr
-  | Pvar ggvar as expr ->
-    let base = ggvar.gv.pl_desc.v_ty in
-
-    ext_op ~desired ~base expr
-  | Pget (aligned, access, wsize, ggvar, index) as expr ->
-    let base = Typing.ty_expr pointer_data Location.i_dummy expr in
+  | Pvar _ as expr -> expr
+  | Pget (aligned, access, wsize, ggvar, index) ->
     let index = explicit_expr (Bty (U pointer_data)) index in
 
-    ext_op ~desired ~base (Pget (aligned, access, wsize, ggvar, index))
-  | Psub (access, wsize, len, ggvar, index) as expr ->
-    let base = Typing.ty_expr pointer_data Location.i_dummy expr in
+    Pget (aligned, access, wsize, ggvar, index)
+  | Psub (access, wsize, len, ggvar, index) ->
     let index = explicit_expr (Bty (U pointer_data)) index in
 
-    ext_op ~desired ~base (Psub (access, wsize, len, ggvar, index))
+    Psub (access, wsize, len, ggvar, index)
   | Pload (aligned, wsize, addr) ->
-    let base = wsize_to_gty wsize in
     let addr = explicit_expr (wsize_to_gty pointer_data) addr in
 
-    ext_op ~desired ~base (Pload (aligned, wsize, addr))
+    Pload (aligned, wsize, addr)
   | Papp1 (op, expr) ->
-    let ty_in, base = Typing.type_of_op1 op in
+    let ty_in, _ = Typing.type_of_op1 op in
     let expr = explicit_expr ty_in expr in
 
-    ext_op ~desired ~base (Papp1 (op, expr))
+    Papp1 (op, expr)
   | Papp2 (op, e1, e2) ->
-    let (ty_in1, ty_in2), base = Typing.type_of_op2 op in
+    let (ty_in1, ty_in2), _ = Typing.type_of_op2 op in
     let e1 = explicit_expr ty_in1 e1 in
     let e2 = explicit_expr ty_in2 e2 in
 
-    ext_op ~desired ~base (Papp2 (op, e1, e2))
+    Papp2 (op, e1, e2)
   | PappN (op, es) ->
-    let tys_in, base = Typing.type_of_opN op in
+    let tys_in, _ = Typing.type_of_opN op in
     let es = explicit_exprs tys_in es in
 
-    ext_op ~desired ~base (PappN (op, es))
+    PappN (op, es)
   | Pif (base, cond, then_, else_) ->
     let cond = explicit_expr tbool cond in
     let then_ = explicit_expr base then_ in
     let else_ = explicit_expr base else_ in
 
-    ext_op ~desired ~base (Pif (base, cond, then_, else_))
+    Pif (base, cond, then_, else_)
   | Pbool _
   | Parr_init _ -> assert false
 

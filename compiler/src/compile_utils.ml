@@ -31,6 +31,7 @@ let from_wasm_step : Compiler_wasm.compiler_step -> Compiler.compiler_step = fun
 | StackZeroization -> StackZeroization
 | Tunneling -> Tunneling
 | Assembly -> Assembly
+| WasmCast -> WasmCast
 
 let to_wasm_step : Compiler.compiler_step -> Compiler_wasm.compiler_step = function
 | Typing -> Typing
@@ -65,3 +66,4 @@ let to_wasm_step : Compiler.compiler_step -> Compiler_wasm.compiler_step = funct
 | StackZeroization -> StackZeroization
 | Tunneling -> Tunneling
 | Assembly -> Assembly
+| WasmCast -> WasmCast
