@@ -14,5 +14,3 @@ export fn e (reg u64 i) -> reg u64 {
   r1 += r2;
   return r1;
 }
-  
-  

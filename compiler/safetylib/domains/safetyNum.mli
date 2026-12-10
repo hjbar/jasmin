@@ -1,5 +1,5 @@
 open SafetyInterfaces
-    
+
 module type AprManager = sig
   type t
 

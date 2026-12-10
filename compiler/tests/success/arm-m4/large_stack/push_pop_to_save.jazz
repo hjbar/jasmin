@@ -43,6 +43,3 @@ export fn main() -> reg u32 {
   return i;
 
 }
-
-
-

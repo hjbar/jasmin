@@ -4,6 +4,6 @@ fn main(reg u64 pt) -> reg u64 {
 
   tmp = [:u64 pt + 0];
   tmp = [#aligned:u64 pt + 1];
-  
+
   return tmp;
 }

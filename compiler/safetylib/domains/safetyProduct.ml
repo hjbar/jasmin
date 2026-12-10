@@ -2,14 +2,14 @@ open Jasmin
 open Utils
 open Apron
 open Prog
-    
+
 open SafetyUtils
 open SafetyPreanalysis
 open SafetyVar
-open SafetyExpr 
+open SafetyExpr
 open SafetyConstr
 open SafetyInterfaces
-    
+
 (*------------------------------------------------------------*)
 (* Domains Product *)
 
@@ -37,12 +37,12 @@ module Mdom = Map.Make(struct
 
 
 type dom_st = v_dom Mm.t
-    
+
 module type VDomWrap = sig
   (* Associate a domain (ppl or non-relational) to every variable.
-     An array element must have the same domain that its blasted component. 
+     An array element must have the same domain that its blasted component.
      The second argument is a state, which allows to change a variable domain
-     during the analysis. 
+     during the analysis.
      Only [Mlocal (Avar _)] and [MvarOffset _] can change domain. *)
   val vdom : mvar -> dom_st -> v_dom
 
@@ -73,11 +73,11 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
   let nrddoms = [Nrd 0]
   let ppldoms = [Ppl 0]
 
-  
+
   let vdom v dom_st =
-    if v = dummy_mvar then Ppl 0 
-    else VDW.vdom v dom_st 
-      
+    if v = dummy_mvar then Ppl 0
+    else VDW.vdom v dom_st
+
   let is_in_dom_ppl v d t =
     let a = Mdom.find d t.ppl in
     let av = avar_of_mvar v in
@@ -87,7 +87,7 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
     let a = Mdom.find d t.nrd in
     let av = avar_of_mvar v in
     Environment.mem_var (NonRel.get_env a) av
-      
+
   (* This assumes that we only use [Nrd 0] and [Ppl 0]. *)
   let set_rel t v =
     match vdom v t.dom_st with
@@ -97,7 +97,7 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
       (* We change dynamically the packing only for local variables and
          offsets. *)
       assert (is_local_var v || is_offset v);
-      assert (not (is_in_dom_ppl v (Ppl 0) t)); 
+      assert (not (is_in_dom_ppl v (Ppl 0) t));
       let anrd = Mdom.find (Nrd 0) t.nrd in
 
       (* The environment does not matter. *)
@@ -108,7 +108,7 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
       let appl = PplDom.assign_expr appl [v, e] in
 
       let anrd = NonRel.remove_vars anrd [v] in
-      
+
       { t with ppl = Mdom.add (Ppl 0) appl t.ppl;
                nrd = Mdom.add (Nrd 0) anrd t.nrd; }
 
@@ -123,7 +123,7 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
       (* We change dynamically the packing only for local variables
          and offsets. *)
       assert (is_local_var v || is_offset v);
-      assert (not (is_in_dom_nrd v (Nrd 0) t)); 
+      assert (not (is_in_dom_nrd v (Nrd 0) t));
       let appl = Mdom.find (Ppl 0) t.ppl in
 
       (* The environment does not matter. *)
@@ -139,7 +139,7 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
                nrd = Mdom.add (Nrd 0) anrd t.nrd; }
 
     | _ -> assert false
-      
+
   let expr_doms e dom_st =
     let rec aux acc = function
       | Mtexpr.Mcst _ -> acc
@@ -240,10 +240,10 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
     | (a :: l) as alist ->
       let dom_st = List.fold_left (fun dom_st x ->
           VDW.merge_dom dom_st x.dom_st) a.dom_st l in
-      List.map (fun x -> repack x dom_st) alist    
-    
+      List.map (fun x -> repack x dom_st) alist
+
   let bin_app fnrd fppl a a' =
-    let a, a' = unify_dom_st a a' in   
+    let a, a' = unify_dom_st a a' in
     let f_opt f k u v = match u,v with
       | None, _ | _, None ->
         let s = Printf.sprintf
@@ -321,7 +321,7 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
       un_app f1 f2 a
 
   let bound_variable a v =
-    let d = vdom v a.dom_st in 
+    let d = vdom v a.dom_st in
     match d with
     | Nrd _ -> NonRel.bound_variable (Mdom.find d a.nrd) v
     | Ppl _ -> PplDom.bound_variable (Mdom.find d a.ppl) v
@@ -368,14 +368,14 @@ module AbsNumProd (VDW : VDomWrap) (NonRel : AbsNumType) (PplDom : AbsNumType)
     (Mdom.for_all (fun d t -> NonRel.sat_constr t (proj_constr a d c)) a.nrd)
     &&
     (Mdom.for_all (fun d t -> PplDom.sat_constr t (proj_constr a d c)) a.ppl)
-    
+
   let unify = bin_app NonRel.unify PplDom.unify
 
   let print : ?full:bool -> Format.formatter -> t -> unit =
     fun ?full:(full=false) fmt a ->
       let pp_map pp_el fmt l =
         pp_list pp_el fmt (List.map snd (Mdom.bindings l)) in
-      
+
       if Mdom.cardinal a.nrd = 0 || !only_rel_print then
         Format.fprintf fmt "@[<v 0>* Rel:@;%a@]"
           (pp_map (PplDom.print ~full:full)) a.ppl
@@ -479,7 +479,7 @@ end
 
 (*---------------------------------------------------------------*)
 (* Statique Packing *)
-module PIMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extended_op = Arch.extended_op) : VDomWrap = struct 
+module PIMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extended_op = Arch.extended_op) : VDomWrap = struct
   module PreA = MakePreAnalysis(Arch)
   open PreA
 
@@ -488,7 +488,7 @@ module PIMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extended_o
   let dom_st_update dom_st _ _ = dom_st
   let merge_dom dom_st _ = dom_st
   let fold_dom_st _ _ a = a
-    
+
   (* We compute the dependency heuristic graph *)
   let pa_res = Pa.pa_make PW.main (Some PW.prog)
 
@@ -538,7 +538,7 @@ module PIMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extended_o
         (Sv.cardinal v_pt)
         pp_rel_vars v_pt)
 
-  (* Arrays and array elements must always be non-relational. 
+  (* Arrays and array elements must always be non-relational.
      We do not use the state in this heuristic *)
   let vdom v _ = match v with
     | Temp _ | WTemp _ -> assert false
@@ -570,8 +570,8 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
         | Some (Ppl 0), Some (Nrd 0) ->
           debug (fun () -> Format.eprintf "Dynamic partitioning: \
                                            lowered %a's precision@."
-                    pp_mvar v);         
-          (* We change dynamically the packing only for local variables 
+                    pp_mvar v);
+          (* We change dynamically the packing only for local variables
              and offsets. *)
           assert (is_local_var v || is_offset v);
           (* We default to the less precise abstraction. *)
@@ -581,9 +581,9 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
         | _, _ -> assert false) dom_st dom_st'
 
   let fold_dom_st = Mm.fold
-                      
+
   (* We compute the dependency heuristic graph on the SSA transform of main.
-     Precondition: [PW.main] must not contain function calls, and variables 
+     Precondition: [PW.main] must not contain function calls, and variables
      must be uniquely characterized by their names. *)
   let ssa_main, pa_res =
     FSPa.fs_pa_make PW.main
@@ -617,7 +617,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
     (* let v_while = pa_res.while_vars in *)
     Sv.union v_rel v_while
 
-  
+
   (* [v] is a SSA pointer variable iff there is a direct flow from the intersection
      of [PW.main.f_args] and [Glob_options.pointers] to [v]. *)
   let ssa_pt_ini =
@@ -635,7 +635,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
       |> Sv.of_list
 
   let ssa_v_pt : Sv.t = flow_to dp ssa_pt_ini
-      
+
   let dom_st_init = List.fold_left2 (fun dom_st v ssa_v ->
       (* Value entry *)
       let dom_st = if Sv.mem ssa_v ssa_v_rel then
@@ -652,7 +652,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
         else
           let mv = MvarOffset v in
           Mm.add mv (Nrd 0) dom_st
-    ) Mm.empty PW.main.f_args ssa_main.f_args    
+    ) Mm.empty PW.main.f_args ssa_main.f_args
 
   (* We build a mapping from locations (where assignments take place) to
      pairs of [v,dom] where [v] is the left value, and [dom] states
@@ -680,7 +680,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
   let rec build_lmap_i lmap i ssa_i = match i.i_desc, ssa_i.i_desc with
     | Copn (lvs,_,_,_), Copn (ssa_lvs,_,_,_) ->
       List.fold_left2 (build_map_lv i.i_info) lmap lvs ssa_lvs
-        
+
     | Cassgn (lv,_,_,_), Cassgn (ssa_lv,_,_,_) ->
       build_map_lv i.i_info lmap lv ssa_lv
 
@@ -693,7 +693,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
       build_lmap lmap is ssa_is
 
     | Ccall _, _ | _, Ccall _ -> assert false
-      
+
     | _, _ -> lmap
 
   and build_lmap lmap is ssa_is = match is, ssa_is with
@@ -708,11 +708,11 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
   let lmap = build_lmap Mint.empty PW.main.f_body ssa_main.f_body
 
 
-  let print_update v dom dom_st =    
-    debug (fun () -> match Mm.find v dom_st with 
+  let print_update v dom dom_st =
+    debug (fun () -> match Mm.find v dom_st with
         | exception Not_found ->
           Format.eprintf "Dynamic partitioning: set %a to %a@;"
-            pp_mvar v pp_dom dom                 
+            pp_mvar v pp_dom dom
         | old_dom ->
           if old_dom <> dom then
             Format.eprintf "Dynamic partitioning: change %a from %a to %a@;"
@@ -728,7 +728,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
         begin
           try
             let dom = List.assoc v entries in
-            let () = print_update v dom dom_st in          
+            let () = print_update v dom dom_st in
             Mm.add v dom dom_st
           with Not_found -> dom_st
         end
@@ -739,8 +739,8 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
     List.fold_left (fun dom_st v ->
         dom_st_update_one dom_st v info
       ) dom_st vs
-    
-  (* Arrays and array elements must always be non-relational. 
+
+  (* Arrays and array elements must always be non-relational.
      We do not use the state in this heuristic *)
   let vdom (v : mvar) (dom_st : dom_st) = match v with
     | Temp _ | WTemp _ -> assert false
@@ -756,7 +756,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
 
     | MinLocal v ->
       if Sv.mem v sv_ini then Ppl 0 else Nrd 0
-      
+
     | MmemRange (MemLoc v) ->
       if Sv.mem v pt_ini then Ppl 0 else Nrd 0
 
@@ -791,7 +791,7 @@ module PIDynMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type extende
     (pp_list (Printer.pp_var ~debug:true)) fmt
       (List.sort (fun v v' -> Stdlib.compare v.v_name v'.v_name)
          (Sv.elements rel))
-  
+
   let () = debug(fun () ->
       Format.eprintf "@[<v 0>\
                       @[<hov 2>%d relational variables (initially):@ @,%a@]@;\
@@ -815,32 +815,32 @@ module type RProdParam = sig
   val reduce : (A.t * B.t) -> (A.t * B.t)
 end
 
-(* Asymmetric reduced product.   
+(* Asymmetric reduced product.
    Careful, to_box, of_box are only using the left abstract values. *)
-module ReducedProd (P : RProdParam) : AbsDisjType = struct  
+module ReducedProd (P : RProdParam) : AbsDisjType = struct
   module A = P.A
   module B = P.B
 
   type t = A.t * B.t
-  
+
   let reduce = P.reduce
-  
+
   let app  fa fb (a,b)           = reduce (fa a, fb b)
   let app2 fa fb (a1,b1) (a2,b2) = reduce (fa a1 a2, fb b1 b2)
   let appl fa fb l =
     let la, lb = List.split l in
     reduce (fa la, fb lb)
-    
+
   let make vs = reduce (A.make vs, B.make vs)
-    
+
   let meet      = app2 A.meet      B.meet
-  let meet_list = appl A.meet_list B.meet_list  
-  
+  let meet_list = appl A.meet_list B.meet_list
+
   let join      = app2 A.join      B.join
   let join_list = appl A.join_list B.join_list
 
   let widening c = app2 (A.widening c) (B.widening c)
-  
+
   let forget_list t l =
     app (fun x -> A.forget_list x l) (fun x -> B.forget_list x l) t
 
@@ -850,42 +850,42 @@ module ReducedProd (P : RProdParam) : AbsDisjType = struct
     if is_bottom (a2,b2)
     then is_bottom (a1,b1)
     else A.is_included a1 a2 && B.is_included b1 b2
-      
+
   let bottom = app A.bottom B.bottom
   let top    = app A.top B.top
-  
+
   let expand t v l = app (fun x -> A.expand x v l) (fun x -> B.expand x v l) t
-      
+
   let fold t l = app (fun x -> A.fold x l) (fun x -> B.fold x l) t
-      
+
   let bound_variable (a,b) v =
     let i1, i2 = A.bound_variable a v, B.bound_variable b v in
     interval_meet i1 i2
-    
+
   let bound_texpr (a,b) e =
     let i1, i2 = A.bound_texpr a e, B.bound_texpr b e in
     interval_meet i1 i2
-  
+
   let assign_expr ?force:(force=false) t ves =
     app (fun x -> A.assign_expr ~force:force x ves)
         (fun x -> B.assign_expr ~force:force x ves) t
-      
+
   let meet_constr t c =
     app (fun x -> A.meet_constr x c)
         (fun x -> B.meet_constr x c) t
-  
+
   let meet_constr_list t cs =
     app (fun x -> A.meet_constr_list x cs)
         (fun x -> B.meet_constr_list x cs) t
 
   let sat_constr (a,b) c = A.sat_constr a c || B.sat_constr b c
-    
+
   let unify = app2 A.unify B.unify
-  
+
   let change_environment t vs =
     app (fun x -> A.change_environment x vs)
         (fun x -> B.change_environment x vs) t
-     
+
   let remove_vars t vs =
     app (fun x -> A.remove_vars x vs)
         (fun x -> B.remove_vars x vs) t
@@ -896,7 +896,7 @@ module ReducedProd (P : RProdParam) : AbsDisjType = struct
   let of_box box (a,_) =
     (A.of_box box a, B.make [dummy_mvar])
 
-  let get_env (a,b) = 
+  let get_env (a,b) =
     Environment.lce (A.get_env a) (B.get_env b)
 
   let get_constr _ = []
@@ -906,7 +906,7 @@ module ReducedProd (P : RProdParam) : AbsDisjType = struct
   let set_rel t v =
     app (fun x -> A.set_rel x v)
         (fun x -> B.set_rel x v) t
-  
+
   let set_unrel t v =
     app (fun x -> A.set_unrel x v)
         (fun x -> B.set_unrel x v) t
@@ -917,12 +917,12 @@ module ReducedProd (P : RProdParam) : AbsDisjType = struct
 
   let top_no_disj = app A.top_no_disj B.top_no_disj
 
-  let to_shape = app2 A.to_shape B.to_shape 
+  let to_shape = app2 A.to_shape B.to_shape
 
   let remove_disj = app A.remove_disj B.remove_disj
 
   (* Adds a block of constraints for the disjunctive domain *)
-  let new_cnstr_blck t l = 
+  let new_cnstr_blck t l =
     app (fun x -> A.new_cnstr_blck x l)
         (fun x -> B.new_cnstr_blck x l) t
 

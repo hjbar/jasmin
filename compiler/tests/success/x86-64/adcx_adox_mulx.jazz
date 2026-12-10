@@ -21,6 +21,3 @@ export fn adcx32 (reg u32 x, reg u32 y) -> reg u32 {
    r = hi + lo;
    return r;
 }
-
-   
-   

@@ -69,7 +69,7 @@ c = 0;
 c *= x;
 b = 0;
 a = 0;
-b -= c;  // b is not initialized 
+b -= c;  // b is not initialized
 a += b;  // a is not initialized
 
 return a;

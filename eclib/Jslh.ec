@@ -31,7 +31,3 @@ clone SLH as SLH64 with
 clone SLH as SLH32 with
    type msf_t = W32.t,
    op of_int <- W32.of_int.
-
-
-
-

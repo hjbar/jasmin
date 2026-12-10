@@ -2,11 +2,11 @@ open Jasmin
 open Utils
 open Apron
 open Wsize
-    
+
 open SafetyUtils
 open SafetyPreanalysis
 open SafetyVar
-open SafetyExpr 
+open SafetyExpr
 open SafetyConstr
 open SafetyInterfaces
 open SafetyNum
@@ -67,7 +67,7 @@ module type EqMap = sig
   val removes: key list -> 'a t -> 'a t
 
   val iter: (key -> 'a -> unit) -> 'a t -> unit
-      
+
   val map: ('a -> 'b) -> 'a t -> 'b t
 
   val map2 : ('a -> 'a -> 'c) -> 'a t -> 'a t -> 'c t
@@ -106,7 +106,7 @@ module MakeEqMap (K : Ordered) : EqMap with type key = K.t = struct
     { t with ktoc = ktoc; ctov = Mc.add i a t.ctov }
 
   let iter f t = Mk.iter (fun k c -> f k (Mc.find c t.ctov)) t.ktoc
-                
+
   let map f t = { t with ctov = Mc.map f t.ctov }
 
   (* Fold over classes. *)
@@ -205,25 +205,25 @@ module MakeEqMap (K : Ordered) : EqMap with type key = K.t = struct
 end
 
 (* -------------------------------------------------------------------- *)
-module Scmp = struct 
+module Scmp = struct
   type t = string
-  let compare = compare 
+  let compare = compare
 end
 
 module EMs = MakeEqMap(Scmp)
 
 (*------------------------------------------------------------*)
-let ws_meet ws1 ws2 = 
+let ws_meet ws1 ws2 =
   min (Prog.int_of_ws ws1) (Prog.int_of_ws ws2)
   |> wsize_of_int
-    
+
 let align_meet t t' =
   let f ws1 ws2 = match ws1, ws2 with
   | None, _ | _, None -> None
   | Some ws1, Some ws2 -> Some (ws_meet ws1 ws2) in
   Mml.merge (fun _ -> f) t t'
 
-let ws_join ws1 ws2 = 
+let ws_join ws1 ws2 =
   max (Prog.int_of_ws ws1) (Prog.int_of_ws ws2)
   |> wsize_of_int
 
@@ -245,7 +245,7 @@ module AbsNumTMake (Arch : SafetyArch.SafetyArch) (PW : ProgWrap with type exten
 
   module VDW = (val vdw)
 
-  (* Numerical domain using boxes for non-relational variables, 
+  (* Numerical domain using boxes for non-relational variables,
      and polyhedra for relational variables *)
   module RProd =
     AbsNumProd (VDW) (AbsNumI (BoxManager) (PW)) (AbsNumI (PplManager) (PW))
@@ -296,20 +296,20 @@ module type InitT = sig
   val meet           : t -> t -> t
   val join           : t -> t -> t
   val widening       : t -> t -> t
-    
+
   val remove_vars    : t -> mvar list -> t
-    
+
   val copy_init      : t -> mvar -> mvar -> t
   val is_init        : t -> mvar list -> t
   val check_init     : t -> mvar -> bool
   val is_included    : t -> t -> bool
-    
+
   val size           : t -> int
   val print          : Format.formatter -> t -> unit
 end
 
 module Init : InitT = struct
-  (* Boolean is true if the variable is initialized. 
+  (* Boolean is true if the variable is initialized.
      No entry means not initialized. *)
   type t = bool Mm.t
   let make () = Mm.empty
@@ -330,13 +330,13 @@ module Init : InitT = struct
 
   let is_init_1 t v = Mm.add v true t
   let is_init t vs = List.fold_left is_init_1 t vs
-  
+
   let check_init t v = Mm.find_default false v t
   let copy_init t l e = Mm.add l (check_init t e) t
 
   (* Every variable initialized in [t'] is initialized in [t]. *)
   let is_included t t' = Mm.for_all (fun k b' -> not b' || check_init t k) t'
-                            
+
   let size t = Mm.cardinal t
 
   let print fmt t = match Config.sc_is_init_no_print () with
@@ -352,7 +352,7 @@ module Init : InitT = struct
       Mm.iter (fun s b ->
           if b && keep s then Format.fprintf fmt "%a@ " pp_mvar s else ()) t;
       Format.fprintf fmt "@]@;"
-        
+
 end
 
 (* AbsNum.NR.t EMs.t;  *)
@@ -374,7 +374,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
        constraint on [m].
      - Remark: we lazily populate init and bool. *)
   type t = { bool      : AbsNum.NR.t Mbv.t;
-             init      : Init.t; 
+             init      : Init.t;
              num       : AbsNum.R.t;
              points_to : Pt.t;
              sym       : Sym.t;
@@ -388,7 +388,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
         (fun () -> AbsNum.downgrade t'.num)
         t.bool t'.bool in
     ({ t with bool = eb }, { t' with bool = eb' })
-    
+
   let apply f df finit fpt fsym fal t = {
     bool      = Mbv.map df t.bool;
     init      = finit t.init;
@@ -398,12 +398,12 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
     alignment = fal t.alignment;
   }
 
-  (* Since init and bool are lazily populated, we merge the domains before 
+  (* Since init and bool are lazily populated, we merge the domains before
      applying f *)
   let apply2 f df finit fpt fsym fal t t' =
     let t, t' = merge_bool_dom t t' in
     { bool      = Mbv2.map2 df t.bool t'.bool;
-      init      = finit t.init t'.init;  
+      init      = finit t.init t'.init;
       num       = f t.num t'.num;
       points_to = fpt t.points_to t'.points_to;
       sym       = fsym t.sym t'.sym;
@@ -465,7 +465,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
           | Some _ -> x) b' b in
       (* TODO: check why not NR.meet ? *)
       EMs.map2 AbsNum.NR.unify eb eb'
-  
+
   let meet ~join_align t t' =
     let t,t'    = merge_bool_dom t t' in
     { bool      = Mbv2.map2 AbsNum.NR.meet t.bool t'.bool;
@@ -505,7 +505,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
     { t with bool = bool }
 
   let is_included : t -> t -> bool = fun t t' ->
-    let check_b b b_opt' = 
+    let check_b b b_opt' =
       let b' = match b_opt' with
         | None -> AbsNum.downgrade t'.num
         | Some b' -> b' in
@@ -560,19 +560,19 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
 
   (* Assign an expression given by a list of constrained expressions.
      We do not touch init, points_to and alignment there, this has to
-     be done by manualy by the caller.  
+     be done by manualy by the caller.
      We unpopulate init to be faster. *)
   let assign_one : bool -> t -> mvar -> minfo option -> s_expr -> t =
     fun force t v info s_expr ->
-      let s_init  = t.init 
+      let s_init  = t.init
       and s_align = t.alignment in
       let points_to_init = t.points_to in
       let t = { t with init = Init.make () } in
-      
+
       let t = match info with
         | None -> t
         | Some info -> { t with num = AbsNum.R.dom_st_update t.num [v] info; } in
-      
+
       let constr_expr_list =
         List.map (fun (bexpr_list, expr) ->
             match bexpr_list with
@@ -607,8 +607,8 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
               apply
                 (fun x -> AbsNum.R.forget_list x [v])
                 (fun x -> AbsNum.NR.forget_list x [v])
-                ident ident ident ident t'              
-          ) 
+                ident ident ident ident t'
+          )
           constr_expr_list in
 
       (* We compute the join of all the assignments *)
@@ -628,7 +628,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
         (* FIXME: shouldn't it be [[],Some e] in the first case of the match ? *)
         | [_, Some e] -> Sym.assign_expr ~force:force t.sym [v, e]
         | _ -> Sym.forget_list t.sym [v] in
-      
+
       { bool      = join_map b_list;
         init      = s_init;
         num       = AbsNum.R.join_list n_list;
@@ -638,7 +638,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
 
   (* Batched assignmnents of simple expressions (no conditions). *)
   let assign_mult : bool -> t -> minfo option -> (mvar * Mtexpr.t) list -> t =
-    fun force t info ves ->     
+    fun force t info ves ->
     let num = match info with
       | None -> t.num
       | Some info ->
@@ -651,7 +651,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
       (fun x -> AbsNum.NR.assign_expr ~force:force x ves)
       ident (* Init *)
       ident (* Points-to *)
-      (fun x -> Sym.assign_expr ~force:force x ves) 
+      (fun x -> Sym.assign_expr ~force:force x ves)
       ident (* Alignment *)
       t
 
@@ -661,7 +661,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
     fun ?force:(force=false) t info ves ->
     let is_simple = function
       | _,[] -> assert false
-      | _,[[],_] -> true        
+      | _,[[],_] -> true
       | _ -> false in
 
     (* If the expressions are simple, we do a batched assignment. *)
@@ -669,7 +669,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
       let ves = List.map (fun (v,e) -> match e with
           | [[], e] -> v,e
           | _ -> assert false
-        ) ves in     
+        ) ves in
       let ves, vforget =
         List.fold_left (fun (ves,vforget) (v,e) -> match e with
             | None   ->          ves, v :: vforget
@@ -685,12 +685,12 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
   (* Assign a boolean expression.
      As we did in assign_sexpr, we unpopulate init *)
   let assign_bexpr t vb bexpr =
-    let bexpr = Sym.subst_btcons t.sym bexpr in    
+    let bexpr = Sym.subst_btcons t.sym bexpr in
     let s_init  = t.init
     and s_align = t.alignment in
     let points_to_init = t.points_to in
 
-    let t = { t with init = Init.make () } in     
+    let t = { t with init = Init.make () } in
     let t_vb, f_vb = Bvar.make vb true,
                      Bvar.make vb false in
 
@@ -716,7 +716,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
      [c] in any state satisfying [t]. *)
   let subst_btcons t c = Sym.subst_btcons t.sym c
 
-  let meet_btcons : t -> btcons -> t = fun t c ->    
+  let meet_btcons : t -> btcons -> t = fun t c ->
     let c = Sym.subst_btcons t.sym c in
     let cn = abs_eval_btcons t c in
     let dcn = AbsNum.downgrade cn in
@@ -739,7 +739,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
 
   let remove_vars : t -> mvar list -> t = fun t l ->
     if l = [] then t
-    else 
+    else
       let l = u8_blast_vars ~blast_arrays:true l in
       let bvars = bool_vars l
       and ivars = init_vars l in
@@ -760,7 +760,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
     { bool      = bmap;
       init      = Init.make ();
       num       = top;
-      points_to = Pt.make [];      
+      points_to = Pt.make [];
       sym       = Sym.make ();
       alignment = assert false; } (* TODO *)
 
@@ -770,16 +770,16 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
   let remove_disj t =
     { t with num = AbsNum.R.remove_disj t.num }
 
-  (* Initialize some variable. 
+  (* Initialize some variable.
      Note that an array is always initialized, even if its elements are not
      initialized. *)
   let is_init t at =
     let vats = match at with
       | Aarray _ -> []
       | _ -> u8_blast_at ~blast_arrays:true Expr.Slocal at in
-    
+
     { t with init = Init.is_init t.init vats }
-    
+
   (* Copy some variable initialization.
      We only need this for elementary array elements. *)
   let copy_init t l e = match l, e with
@@ -788,27 +788,27 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
       { t with init = Init.copy_init t.init l e }
     | _ -> assert false
 
-  (* Check that a variable is initialized. 
-     Note that in Jasmin, an array is always initialized, even if its elements 
+  (* Check that a variable is initialized.
+     Note that in Jasmin, an array is always initialized, even if its elements
      are not initialized. *)
   let check_init : t -> atype -> bool = fun t at ->
     let vats = match at with
       | Aarray _ -> []
       | _ -> u8_blast_at ~blast_arrays:false Expr.Slocal at in
-    
+
     List.for_all (Init.check_init t.init) vats
 
   let base_align t m ws =
     let ws_old = Mml.find_default ws m t.alignment in
     (* we add a new constraint, hence this is a join. *)
-    let ws_new = ws_join ws ws_old in 
+    let ws_new = ws_join ws ws_old in
     { t with alignment = Mml.add m ws_new t.alignment; }
 
   let check_align t e ws =
     (* e = 0 (ws/8) *)
     let align_cnstr =
       Mtcons.make e (Tcons1.EQMOD (Scalar.of_int (Prog.size_of_ws ws))) in
-    AbsNum.R.sat_constr t.num align_cnstr    
+    AbsNum.R.sat_constr t.num align_cnstr
 
   let print_init = Init.print
 
@@ -817,7 +817,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
     let print_init fmt = print_init fmt t.init in
 
     let print_bool fmt =
-      if Config.sc_bool_no_print () then 
+      if Config.sc_bool_no_print () then
         Format.fprintf fmt ""
       else begin
         Format.fprintf fmt "@[<v 0>* Bool:@;";
@@ -825,7 +825,7 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
             Format.fprintf fmt "@[<v 2>%a@;%a@]@;" Bvar.print bv
               (AbsNum.NR.print ~full:true) nrval;
           ) t.bool;
-        Format.fprintf fmt "@]@;>" 
+        Format.fprintf fmt "@]@;>"
       end in
 
     let print_alignment fmt =
@@ -842,11 +842,11 @@ module AbsBoolNoRel (AbsNum : AbsNumT) (Pt : PointsTo) (Sym : SymExpr)
 
     let bool_size = Mbv.cardinal t.bool
     and init_size = Init.size t.init in
-    let bool_nr_vars =  
-      Mbv.fold (fun _ nrd size -> 
+    let bool_nr_vars =
+      Mbv.fold (fun _ nrd size ->
           size + Environment.size (AbsNum.NR.get_env nrd))
         t.bool 0 in
-    let print_bool_nums fmt = 
+    let print_bool_nums fmt =
       Format.fprintf fmt "* Bool (%d vars.) + Init (%d vars): \
                           total of %d num. vars."
         bool_size init_size bool_nr_vars in

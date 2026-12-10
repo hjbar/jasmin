@@ -444,8 +444,3 @@ abstract theory SubByteArray.
   rename [op, lemma] "'S" as "256".
 
 end SubByteArray.
-
-
-
-
-

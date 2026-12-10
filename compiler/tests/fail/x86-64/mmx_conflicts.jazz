@@ -14,5 +14,5 @@ fn main(reg u64 x) -> reg u64 {
   for i = 0 to N { t = m[i]; x += t; }
 
   return x;
-  
+
 }

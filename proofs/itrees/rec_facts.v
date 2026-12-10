@@ -316,4 +316,3 @@ Proof.
   rewrite <- (unfold_interp_mrec_cond_h (cond R d)).
   apply interp_mrec_loop2.
 Qed.
-

@@ -46,7 +46,3 @@ fn wudiv (reg u32 x, reg u32 y) -> reg u32 {
    z = x /u y;
    return z;
 }
-
-
-
-

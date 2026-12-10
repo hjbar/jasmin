@@ -8,7 +8,7 @@ fn condition2(reg u64 i n) -> reg bool {
  t = i >s 0;
  a = #SETcc(t);
  t = i <s n;
- b = #SETcc(t); 
+ b = #SETcc(t);
 
  c = b & a;
  result = c == 1;

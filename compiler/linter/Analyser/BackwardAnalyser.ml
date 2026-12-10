@@ -244,4 +244,3 @@ struct
       let body, in_annotation = analyse_stmt func.f_body out_annotation in
       {func with f_info= in_annotation; f_body= body}
 end
-

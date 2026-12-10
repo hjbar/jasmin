@@ -22,7 +22,7 @@ export fn test() -> reg u64 {
   a1[0] = 1;
   a2[0] = 1;
   a3 = sum(a1, a2);
-  a3 = incr(a3);  
+  a3 = incr(a3);
   res = a3[0];
   return res;
 }

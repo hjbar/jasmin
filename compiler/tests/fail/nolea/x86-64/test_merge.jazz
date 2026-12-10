@@ -20,9 +20,8 @@ export fn main() -> reg u64 {
    z1 = 10;
 
    z1 = z1 + 1;
-   z2 = 3; 
+   z2 = 3;
    z1 = add1(z1);
    z1 += z2;
-   return z1; 
+   return z1;
 }
-

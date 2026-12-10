@@ -135,4 +135,3 @@ Record h_architecture_params
         -> exec_sopn (Oasm op) [:: vx ] = ok v
         -> values_uincl v [:: vx ];
   }.
-

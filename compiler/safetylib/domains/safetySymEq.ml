@@ -1,10 +1,10 @@
 open Jasmin
 open Utils
 open Apron
-    
+
 open SafetyUtils
 open SafetyVar
-open SafetyExpr 
+open SafetyExpr
 open SafetyConstr
 open SafetyInterfaces
 
@@ -94,7 +94,7 @@ let rec rewrite bt = match bt with
         | Some (_,_,Tcons1.SUPEQ), Some (_,_,Tcons1.DISEQ) -> c1, c2
         | Some (_,_,Tcons1.DISEQ), Some (_,_,Tcons1.SUPEQ) -> c2, c1
         | _ -> None, None in
-      match swap (cmp_cst bt1, cmp_cst bt2) with      
+      match swap (cmp_cst bt1, cmp_cst bt2) with
 
       | None, _ | _, None -> bt
       (*     a + b >= 0                  a' + b' <> 0 *)
@@ -117,15 +117,15 @@ let rec rewrite bt = match bt with
     end
 
   | BAnd (b1,b2) -> BAnd ( rewrite b1, rewrite b2 )
-  | BOr (b1,b2)  -> BOr  ( rewrite b1, rewrite b2 ) 
+  | BOr (b1,b2)  -> BOr  ( rewrite b1, rewrite b2 )
   | BVar _ | BLeaf _ -> bt
-    
+
 (*------------------------------------------------------------*)
 module SymExprImpl : SymExpr = struct
   (* γ(x ↦ e)    = { m | 〚x〛(m) = 〚e〛(m) }
      γ(x ↦ e, t) = γ(x ↦ e) ∩ γ(t)
-     γ(ε)        = ⊤        
-     
+     γ(ε)        = ⊤
+
      Remarks:
      - there is not bottom
      - we do not care about the environments in [vsym] and [bsym] *)
@@ -149,14 +149,14 @@ module SymExprImpl : SymExpr = struct
              Mtcons.print be))
       (Mbv.bindings t.bsym)
 
-  let apply f g t    = { vsym = f t.vsym; 
+  let apply f g t    = { vsym = f t.vsym;
                          bsym = g t.bsym; }
 
   let map f g t      = apply (Mm.map f) (Mbv.map g) t
 
   let merge f g t t' = { vsym = Mm.merge f t.vsym t'.vsym;
                          bsym = Mbv.merge g t.bsym t'.bsym; }
-    
+
   let meet =
     let f _ e e' = match e, e' with
       | Some e, Some e' -> if Mtexpr.equal_mexpr e e' then Some e else None
@@ -180,11 +180,11 @@ module SymExprImpl : SymExpr = struct
     merge f g
 
   let widening = join
-    
+
   let b_remove t v =
     let bv_p, bv_n = Bvar.make v true, Bvar.make v false in
     { t with bsym = Mbv.remove bv_p (Mbv.remove bv_n t.bsym); }
-    
+
   (* Remove any entry in [t] using variable [v] *)
   let v_clear t v =
     let f = Mm.filter (fun _ e ->
@@ -196,7 +196,7 @@ module SymExprImpl : SymExpr = struct
 
     let t = b_remove t v in
     { t with vsym = Mm.remove v t.vsym }
-      
+
   let assign_expr_one force t (v,e) =
     let t = v_clear t v in
     if weak_update v && not force
@@ -212,7 +212,7 @@ module SymExprImpl : SymExpr = struct
         | _ -> true
       ) ves in
     List.fold_left (assign_expr_one force) t ves
-    
+
   let assign_bexpr t v btcons =
     let t = v_clear t v in
     match btcons with
@@ -226,17 +226,17 @@ module SymExprImpl : SymExpr = struct
       let n_btcons = flip_constr tcons in
       let bsym = Option.map_default (fun c -> Mbv.add bv_n c bsym) bsym n_btcons in
       { t with bsym = bsym }
-      
-    | BVar _bv -> t               (* FIXME: we could use [_bv] 
+
+    | BVar _bv -> t               (* FIXME: we could use [_bv]
                                      symbolic expression here. *)
     | BAnd _ | BOr _ -> t
 
 
-  (* FIXME: we are not changing the environments here. 
+  (* FIXME: we are not changing the environments here.
      Check that this is ok. *)
   let change_environment t vs =
     let f = Mm.filter (fun v e ->
-        let vars = Mtexpr.get_var e in 
+        let vars = Mtexpr.get_var e in
         List.mem v vs &&
         List.for_all (fun v' -> List.mem v' vs) vars)
     and g = Mbv.filter (fun bv be ->
@@ -244,7 +244,7 @@ module SymExprImpl : SymExpr = struct
         let vars = Mtexpr.get_var e in
         List.mem (Bvar.get_mv bv) vs &&
         List.for_all (fun v' -> List.mem v' vs) vars) in
-    apply f g t     
+    apply f g t
 
 
   (* Implement if needed. *)
@@ -272,9 +272,9 @@ module SymExprImpl : SymExpr = struct
         );
     bt'
 
-  
+
   let forget_list = List.fold_left v_clear
-      
+
   let support t = ( List.map fst (Mm.bindings t.vsym),
-                    List.map fst (Mbv.bindings t.bsym) )      
+                    List.map fst (Mbv.bindings t.bsym) )
 end

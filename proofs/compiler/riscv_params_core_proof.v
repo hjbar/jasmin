@@ -300,7 +300,7 @@ Proof.
   - case : y heq hgety=> y yi /= *; subst y.
     rewrite -{1}(with_vm_same s); eexists; split; eauto.
   rewrite (mov_sem_fopn_args _ hgety) //=.
-  eexists; split; first reflexivity. 
+  eexists; split; first reflexivity.
   + by move=> z /Sv.singleton_spec hz; t_vm_get.
   by rewrite get_var_eq /= (convertible_eval_atype hc) //= orbT //= truncate_word_u.
 Qed.

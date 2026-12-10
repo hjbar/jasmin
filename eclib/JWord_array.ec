@@ -182,7 +182,7 @@ abstract theory WArray.
   lemma get8_set128E t x y w :
     0 <= x => 16*(x + 1) <= WArray.size =>
     get8 (set128 t x w) y = if 16*x <= y < 16*(x+1) then w \bits8 (y - 16*x) else get8 t y.
-  proof. smt(get8_set128_directE). qed. 
+  proof. smt(get8_set128_directE). qed.
 
   lemma get_set128E t x y w:
     0 <= x => 16*(x + 1) <= WArray.size =>
@@ -210,7 +210,7 @@ abstract theory WArray.
   lemma get8_set256E t x y w :
     0 <= x => 32*(x + 1) <= WArray.size =>
     get8 (set256 t x w) y = if 32*x <= y < 32*(x+1) then w \bits8 (y - 32*x) else get8 t y.
-  proof. smt(get8_set256_directE). qed. 
+  proof. smt(get8_set256_directE). qed.
 
   lemma get_set256E t x y w:
     0 <= x => 32*(x + 1) <= WArray.size =>

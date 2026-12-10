@@ -31,5 +31,3 @@ export fn test (reg u64 x) -> reg u64 {
   r = test2(r);
   return r;
 }
-
-

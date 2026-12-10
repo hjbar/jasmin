@@ -7,8 +7,8 @@ export fn test_while(reg u64 x) -> reg u64 {
   #[align] while {
    r += 1;
    ?{ZF=zf}, i = #DEC(i);
-  } (!zf) { 
-   r += 2; 
+  } (!zf) {
+   r += 2;
   }
 
   r = r + x;

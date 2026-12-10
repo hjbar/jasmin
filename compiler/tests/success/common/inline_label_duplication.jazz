@@ -12,4 +12,4 @@ export fn out() -> reg u32 {
     reg u32 x = ble::e();
     reg u32 y = ble__e();
     return y;
-} 
+}

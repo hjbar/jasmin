@@ -82,4 +82,3 @@ val pp_sprog : debug:bool ->
                Wsize.wsize ->
                ('asm_op, 'extra_op) Arch_extra.extended_op_gen Sopn.asmOp ->
                Format.formatter -> ('info, ('asm_op, 'extra_op) Arch_extra.extended_op_gen) sprog -> unit
-

@@ -8,12 +8,12 @@ open SafetyInterfaces
 type v_dom = Nrd of int | Ppl of int
 
 type dom_st
-    
+
 module type VDomWrap = sig
   (* Associate a domain (ppl or non-relational) to every variable.
-     An array element must have the same domain that its blasted component. 
+     An array element must have the same domain that its blasted component.
      The second argument is a state, which allows to change a variable domain
-     during the analysis. 
+     during the analysis.
      Only [Mvalue (Avar _)] and [MvarOffset _] can change domain. *)
   val vdom : mvar -> dom_st -> v_dom
 
@@ -52,6 +52,6 @@ module type RProdParam = sig
   val reduce : (A.t * B.t) -> (A.t * B.t)
 end
 
-(* Asymmetric reduced product.   
+(* Asymmetric reduced product.
    Careful, to_box, of_box are only using the left abstract values. *)
 module ReducedProd (P : RProdParam) : AbsDisjType

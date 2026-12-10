@@ -206,7 +206,7 @@ Definition is_not_carr t := ~~ is_carr t.
 End OtherDefs.
 
 (* -------------------------------------------------------------------- *)
-Definition arr_size (ws:wsize) (len:Z)  := 
+Definition arr_size (ws:wsize) (len:Z)  :=
    (wsize_size ws * len)%Z.
 
 Lemma arr_sizeE ws len : arr_size ws len = (wsize_size ws * len)%Z.

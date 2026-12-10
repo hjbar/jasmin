@@ -7,7 +7,7 @@ fn test_ptest(reg u64 rp) {
 
   r = 1;
   f = 0;
-  
+
   g = #set0_256();
   _, _, _, _, zf = #VPTEST_256(g, g);
   r = f if !zf;

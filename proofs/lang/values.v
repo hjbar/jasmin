@@ -923,5 +923,3 @@ Lemma value_eqb_refl v :
 Proof.
   by case: v => //= sz w _; rewrite eqxx truncate_word_u.
 Qed.
-
-

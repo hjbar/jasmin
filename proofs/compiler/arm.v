@@ -15,4 +15,3 @@ Instance arm {core : arm_core} :
   {
     eval_cond := fun _ => arm_eval_cond;
   }.
-

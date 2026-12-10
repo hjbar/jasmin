@@ -56,4 +56,3 @@ op LeakList_ (l : leakages) : leakage =
   with l = (::) x xs => LeakNode x (LeakList_ xs).
 
 op [opaque] LeakList (l : leakages) = LeakList_ l.
-

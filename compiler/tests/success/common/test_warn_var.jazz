@@ -26,4 +26,3 @@ export fn g (reg u32 z) -> reg u32 {
   x = z;
   return x;
 }
-

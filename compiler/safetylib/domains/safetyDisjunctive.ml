@@ -2,10 +2,10 @@ open Jasmin
 open Prog
 open Utils
 open Apron
-    
+
 open SafetyUtils
 open SafetyVar
-open SafetyExpr 
+open SafetyExpr
 open SafetyConstr
 open SafetyInterfaces
 open SafetyNum
@@ -14,7 +14,7 @@ open SafetyNum
 (*------------------------------------------------------------*)
 (* Partition Tree Domain *)
 
-type cnstr = { mtcons : Mtcons.t; 
+type cnstr = { mtcons : Mtcons.t;
                cpt_uniq : int;
                loc : L.i_loc }
 
@@ -30,18 +30,18 @@ let pp_cnstrs fmt =
 
 module Ptree = struct
   (* Trace partitionning, where:
-     - [constr] is a constraint, comprising a linear constraint and a 
+     - [constr] is a constraint, comprising a linear constraint and a
      program point.
-     - [n_true] and [n_false] are abstract states over-approximating traces 
-     that went through the constraint, and where it evaluated to, 
-     respectively, true and false.  
-     - [n_unknwn] over-approximates traces that did not go through the 
+     - [n_true] and [n_false] are abstract states over-approximating traces
+     that went through the constraint, and where it evaluated to,
+     respectively, true and false.
+     - [n_unknwn] over-approximates traces that did not go through the
      constraint. *)
   type 'a node = { constr   : cnstr;
                 n_true   : 'a;
                 n_false  : 'a;
                 n_unknwn : 'a; }
-  
+
   type 'a t =
     | Node of 'a t node
     | Leaf of 'a
@@ -90,17 +90,17 @@ module Ptree = struct
     same_shape n1.n_true n2.n_true &&
     same_shape n1.n_false n2.n_false &&
     same_shape n1.n_unknwn n2.n_unknwn
-    
+
   let apply (f : 'a -> 'b) (t : 'a t) =
     let rec aux t = match t with
       | Node { constr = c; n_true = nt; n_false = nf; n_unknwn = nu; }
         -> Node { constr   = c;
                   n_true   = aux nt;
                   n_false  = aux nf;
-                  n_unknwn = aux nu; } 
+                  n_unknwn = aux nu; }
       | Leaf x -> Leaf (f x) in
     aux t
-      
+
   let apply2_merge (fmerge : 'a t -> 'b t -> ('a t * 'b t))
       (f : 'a -> 'b -> 'c) t1 t2 =
     let rec aux t1 t2 = match t1,t2 with
@@ -219,16 +219,16 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
   let pp_cblk fmt cb =
     Format.fprintf fmt "[{%a} %a]"
       L.pp_iloc cb.cblk_loc
-      pp_cnstrs cb.cblk_cnstrs 
+      pp_cnstrs cb.cblk_cnstrs
 
   let pp_cblks fmt =
     Format.fprintf fmt "@[<v 0>%a@]"
       (pp_list ~sep:(fun fmt () -> Format.fprintf fmt "@;") pp_cblk)
-      
+
   let cblk_equal cb cb' =
     cb.cblk_loc = cb'.cblk_loc
     && List.length cb.cblk_cnstrs = List.length cb'.cblk_cnstrs
-    && List.for_all2 (fun c c' -> c.cpt_uniq = c'.cpt_uniq) 
+    && List.for_all2 (fun c c' -> c.cpt_uniq = c'.cpt_uniq)
       cb.cblk_cnstrs cb'.cblk_cnstrs
 
   (*---------------------------------------------------------------*)
@@ -240,7 +240,7 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
 
   let equal c c' = compare c c' = 0
 
-  let cnstrs_list l = 
+  let cnstrs_list l =
     List.map (fun x -> x.cblk_cnstrs) l |> List.rev |> List.flatten
 
   let add_constr_unknwn c t =
@@ -248,8 +248,8 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
                  n_true   = Ptree.apply A.bottom t;
                  n_false  = Ptree.apply A.bottom t;
                  n_unknwn = t; }
-      
-    
+
+
   (* Merge two blocks [t] and [t']. If a constraint [c] appears on the left
      but node on the right, replace [t'] by
      [Node { constr = c; n_true = bottom; n_false = bottom; n_unknwn = t'] *)
@@ -291,7 +291,7 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
     | c0 :: l' ->
       match t,t' with
       | Ptree.Node {constr = c ; n_true = nt ; n_false = nf ; n_unknwn = nu ;},
-        Ptree.Node {constr = c'; n_true = nt'; n_false = nf'; n_unknwn = nu';} 
+        Ptree.Node {constr = c'; n_true = nt'; n_false = nf'; n_unknwn = nu';}
         when equal c c' && equal c c0 ->
         let mnt,mnt' = merge_last_blck mcs nt nt' l'
         and mnf,mnf' = merge_last_blck mcs nf nf' l'
@@ -325,22 +325,22 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
       | [], [] -> t,t'
       | cs :: l, cs' :: l' ->
         tmerge_check cs l cs' l';
-        let mcs_cnstrs = 
+        let mcs_cnstrs =
           List.sort_uniq compare (cs.cblk_cnstrs @ cs'.cblk_cnstrs) in
         let mcs = { cs with cblk_cnstrs = mcs_cnstrs } in
-        
-        let mt, mt' = 
+
+        let mt, mt' =
           merge_last_blck mcs_cnstrs t.tree t'.tree (cnstrs_list l) in
         ( { tree = mt; cnstrs = mcs :: l }, { tree = mt'; cnstrs = mcs :: l } )
       | _ -> assert false
 
-  
+
   let apply f t = { t with tree = Ptree.apply f t.tree }
 
   let eval fn fl t = Ptree.eval fn fl t.tree
 
   let bottom a = apply (fun x -> A.bottom x) a
-      
+
   let top a = apply (fun x -> A.top x) a
 
   let apply2 f t t' =
@@ -381,15 +381,15 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
                   n_true   = mnt';
                   n_false  = mnf';
                   n_unknwn = mnu';} )
-    
+
   (* Insert the constraint in the current block at the correct place.
-     If [meet] is true, then meet the [n_true] branch with [c] and the 
+     If [meet] is true, then meet the [n_true] branch with [c] and the
      [n_false] branch with [not c]. *)
   let add_cnstr_blck ~meet c t =
     let meet_true a =
       if meet
       then A.meet_constr a c.mtcons
-      else a 
+      else a
     and meet_false a =
       if meet
       then match flip_constr c.mtcons with
@@ -397,7 +397,7 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
         | Some nc -> A.meet_constr a nc
       else a
     in
-    
+
     let rec add_cnstr_blck t = match t with
     | Ptree.Leaf a ->
       let nt = meet_true a
@@ -436,14 +436,14 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
           (add_cnstr_blck nt) (add_cnstr_blck nf) (add_cnstr_blck nu)
 
       (* [c] and [c'] are equal. We need to consider cross-cases here.
-          c                       c      
+          c                       c
           |---- t                 |---- ⟦c⟧ ∪ ⟦c⟧u ∪ ⟦c⟧f
           |---- u       ===>      |---- ⟂
           |---- f                 |---- ⟦¬c⟧ ∪ ⟦¬c⟧u ∪ ⟦¬c⟧f
          which we then split as follows:
-         c                                  c                         
+         c                                  c
          |---- ⟦c⟧ ∪ ⟦c⟧u ∪ ⟦c⟧f            |---- ⟂
-         |---- ⟂                      and   |---- ⟂                   
+         |---- ⟂                      and   |---- ⟂
          |---- ⟂                            |---- ⟦¬c⟧ ∪ ⟦¬c⟧u ∪ ⟦¬c⟧f
       *)
       else
@@ -468,7 +468,7 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
     in
 
     add_cnstr_blck t
-  
+
   (* Go down to the last block in t and apply f, then inductively combine the
      results using fn *)
   let rec apply_last_blck fn f t l = match l,t with
@@ -485,11 +485,11 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
 
   let add_cnstr t ~meet c loc =
     match t.cnstrs with
-    | cs :: l ->     
+    | cs :: l ->
       let cnstr = make_cnstr c loc in
       let f x = add_cnstr_blck ~meet:meet cnstr x in
 
-      let sorted_cnstrs = 
+      let sorted_cnstrs =
         List.sort_uniq compare (cnstr :: cs.cblk_cnstrs) in
       let nblk = { cs with cblk_cnstrs = sorted_cnstrs } in
       let ncs = nblk :: l in
@@ -518,11 +518,11 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
         cnstrs =  l }
     | _ -> raise (Aint_error "pop_cnstr_blck: empty list")
 
-  let pop_all_blcks t = 
+  let pop_all_blcks t =
     let a = Ptree.eval
         (fun _ a1 a2 a3 -> A.join_list [a1; a2; a3]) (fun a -> a) t.tree in
     make_abs a
-                      
+
   (* Make a top value defined on the given variables *)
   let make l = make_abs (A.make l)
 
@@ -543,8 +543,8 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
 
   let rec get_leaf = function
     | Ptree.Node { n_true = nt } -> get_leaf nt
-    | Ptree.Leaf x -> x 
-      
+    | Ptree.Leaf x -> x
+
   (* All leaves should have the same environment *)
   let get_env t = A.get_env (get_leaf t.tree)
 
@@ -556,7 +556,7 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
   let to_shape a shp =
     assert (a.cnstrs = [init_blk]);
     let leaf = get_leaf a.tree in
-    apply (fun _ -> leaf) shp 
+    apply (fun _ -> leaf) shp
 
   let remove_disj a =
     (* Note that we could evaluate [a] into a list of abstract elements, and
@@ -592,7 +592,7 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
 
   let sat_constr t c =
     eval (fun _ a b c -> a && b && c) (fun x -> A.sat_constr x c) t
-    
+
   let unify = apply2 A.unify
 
   let change_environment t l = apply (fun x -> A.change_environment x l) t
@@ -609,10 +609,10 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
   let of_box bt tshape = apply (fun a -> A.of_box bt a) tshape
 
   let set_rel   t v = apply (fun a -> A.set_rel a v) t
-  let set_unrel t v = apply (fun a -> A.set_unrel a v) t 
+  let set_unrel t v = apply (fun a -> A.set_unrel a v) t
 
-  let dom_st_update t v info = apply (fun a -> A.dom_st_update a v info) t 
-    
+  let dom_st_update t v info = apply (fun a -> A.dom_st_update a v info) t
+
   let shrt_tree t =
     (* See Ptree.eval for the order *)
     let fn c mnt mnf mnu = match mnt, mnf, mnu with
@@ -629,7 +629,7 @@ module AbsDisj (A : AbsNumProdT) : AbsDisjType = struct
                           n_unknwn = mnu; } in
 
     let fl a = Ptree.Leaf a in
-    
+
     eval fn fl t
 
   let get_constr _ = []
@@ -652,11 +652,11 @@ module LiftToDisj (A : AbsNumType) : AbsDisjType = struct
   include A
 
   let of_box _t _ = assert false
-    
+
   let dom_st_update t _ _ = t
   let set_rel t _ = t
   let set_unrel t _ = t
-      
+
   let top_no_disj t = t
   let to_shape t _ = t
   let remove_disj t = t

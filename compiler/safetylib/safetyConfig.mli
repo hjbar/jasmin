@@ -1,8 +1,8 @@
 open Jasmin
 
 type call_strategy =
-  | Call_Direct 
-  | Call_TopByCallSite 
+  | Call_Direct
+  | Call_TopByCallSite
 
 (* Analysis policy for abstract calls. *)
 type call_policy =
@@ -27,7 +27,7 @@ val sc_pif_movecc_as_if        : unit -> bool
 val sc_while_flags_setfrom_dep : unit -> bool
 val sc_dynamic_packing         : unit -> bool
 val sc_call_policy             : unit -> call_policy
-  
+
 (* Printing parameters *)
 val sc_print_program           : unit -> bool
 val sc_print_stats             : unit -> bool

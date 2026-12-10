@@ -12,7 +12,7 @@ fn copy(reg ptr u8[4] dst src) -> reg ptr u8[4] {
 }
 
 /* In order to comply with the alignment requirement for the src parameter of
- * function copy, the compiler will lay out the stack in such a way that the 
+ * function copy, the compiler will lay out the stack in such a way that the
    data array is aligned to 128 bits; the following annotation asserts that
    this is indeed the case. */
 #[stackalign = u128]

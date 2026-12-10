@@ -18,9 +18,9 @@ export fn fp_exp_low() -> reg u64
  }
 
  return c;
-} 
+}
 
-inline 
+inline
 fn aux() -> reg u64 {
  stack u64[1] cnr;
  reg u64 k ;

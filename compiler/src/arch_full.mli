@@ -12,7 +12,7 @@ type 'a callstyle =
          + true means that the register is also used for the return
          + false means that there is no constraint (stack is also ok) *)
 
-(* x86    : StackDirect 
+(* x86    : StackDirect
    arm v7 : ByReg (Some ra)
    riscV  : ByReg (can it be StackDirect too ?)
 *)

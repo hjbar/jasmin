@@ -1,7 +1,7 @@
 
 #include "jasmin_syscall.h"
 
-#if defined(__linux__) 
+#if defined(__linux__)
 
 #include <unistd.h>
 #include <stdint.h>

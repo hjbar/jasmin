@@ -6,4 +6,3 @@ export fn main (reg u64 io) -> reg u64 {
   }
   return res;
 }
-

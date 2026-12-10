@@ -173,6 +173,3 @@ fn g64_(reg u64 x) -> reg u64 {
   z = x;
   return z;
 }
-
-
-

@@ -4,11 +4,11 @@ open Prog
 open Wsize
 
 type v_scope = Expr.v_scope
-                 
+
 type mem_loc = MemLoc of var
 
 type slice = var * wsize * int
-             
+
 type atype =
   | Avar of var                     (* Variable *)
   | Aarray of var                   (* Array *)
@@ -29,7 +29,7 @@ val weak_update : mvar -> bool
 
 (*---------------------------------------------------------------*)
 val string_of_mvar : mvar -> string
-  
+
 val pp_mvar : Format.formatter -> mvar -> unit
 
 (*---------------------------------------------------------------*)
@@ -39,7 +39,7 @@ val dummy_mvar : mvar
 val svariables_ignore : string      -> bool
 val variables_ignore  : Apron.Var.t -> bool
 val mvar_ignore  : mvar -> bool
-  
+
 (*---------------------------------------------------------------*)
 val arr_range : var -> int
 val arr_size  : var -> wsize
@@ -57,7 +57,7 @@ val reset : unit -> unit
 
 (*---------------------------------------------------------------*)
 val avar_of_mvar : mvar -> Apron.Var.t
-                             
+
 val mvar_of_svar : string         -> mvar
 val mvar_of_avar : Apron.Var.t    -> mvar
 
@@ -78,12 +78,12 @@ val expand_arr_vars  : mvar list          -> mvar list
 (*---------------------------------------------------------------*)
 val is_local_var : mvar -> bool
 val is_offset    : mvar -> bool
-  
+
 val ty_gvar_of_mvar : mvar -> var option
 
 (*---------------------------------------------------------------*)
 module Sm : Set.S with type elt = mvar
-module Mm : Map.S with type key = mvar 
+module Mm : Map.S with type key = mvar
 
 (*---------------------------------------------------------------*)
 module Sml : Set.S with type elt = mem_loc

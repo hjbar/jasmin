@@ -80,4 +80,3 @@ document.addEventListener("readthedocs-addons-data-ready", function (event) {
       document.dispatchEvent(event);
     });
 });
-

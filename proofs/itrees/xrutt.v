@@ -638,5 +638,3 @@ Qed.
 Proof.
   apply gxrutt_cong_euttge; now intros * ->.
 Qed.
-
-

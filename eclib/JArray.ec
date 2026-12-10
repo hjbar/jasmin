@@ -561,4 +561,3 @@ abstract theory SubArray.
   op set_sub (a: 'a ArrayB.t) (i: int) (b: 'a ArrayS.t) =
     ArrayB.init (fun j => if i <= j < i + sizeS then b.[j - i] else a.[j]).
 end SubArray.
-

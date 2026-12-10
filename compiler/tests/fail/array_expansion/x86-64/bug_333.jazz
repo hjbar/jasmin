@@ -12,4 +12,3 @@ fn foo(reg u64 o) {
         bar(o, v[i]);
     }
 }
-

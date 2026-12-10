@@ -35,4 +35,3 @@ fn test_rdtscp64(reg u64 x) {
   [x+8] = b;
   [x+16] = c;
 }
-

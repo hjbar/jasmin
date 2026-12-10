@@ -11,5 +11,3 @@ export fn add_mem (reg pointer out in1 in2, reg ui64 len) {
     i += 1;
   }
 }
-
-

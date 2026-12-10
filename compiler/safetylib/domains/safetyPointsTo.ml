@@ -1,7 +1,7 @@
 open Jasmin
 open Utils
 open Prog
-    
+
 open SafetyUtils
 open SafetyVar
 open SafetyInterfaces
@@ -63,7 +63,7 @@ module PointsToImpl : PointsTo = struct
     else TopPtr
 
   let var_points_to : t -> mvar -> ptrs = fun t var ->
-    (* We correctly tracked points-to information only for 
+    (* We correctly tracked points-to information only for
        variables (e.g. array elements are not properly handled, and
        consequently can point to anybody.). *)
     match var with
@@ -71,7 +71,7 @@ module PointsToImpl : PointsTo = struct
     | _ -> TopPtr
 
   let forget_list : t -> mvar list -> t = fun t l_rem ->
-    let l_rem = u8_blast_vars ~blast_arrays:true l_rem in 
+    let l_rem = u8_blast_vars ~blast_arrays:true l_rem in
     { pts = Mm.filter (fun v _ -> not (List.mem v l_rem)) t.pts }
 
   let is_included : t -> t -> bool = fun t t' ->

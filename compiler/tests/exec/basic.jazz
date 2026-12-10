@@ -11,7 +11,7 @@ inline fn ft() -> reg u32[2] {
 
   t[0] = 1;
   t[1] = 15;
-  
+
   return t;
 }
 

@@ -93,7 +93,7 @@ let set_syntax style () = assembly_style := style
 let set_printing p () =
   print_list := p :: !print_list
 
-let set_stop_after p () = 
+let set_stop_after p () =
   stop_after := Some p
 
 let set_all_print () =
@@ -125,8 +125,8 @@ type call_conv = Linux | Windows
 
 let call_conv = ref Linux (* Default value is chosen on start-up in `main_compiler` *)
 
-let set_cc cc = 
-  let cc = 
+let set_cc cc =
+  let cc =
     match cc with
     | "windows" -> Windows
     | "linux" -> Linux
@@ -180,7 +180,7 @@ let print_option p =
   let s, msg = print_strings p in
   ("-p"^s, Arg.Unit (set_printing p), " Print program after "^msg)
 
-let stop_after_option p = 
+let stop_after_option p =
   let s, msg = print_strings p in
   ("-until_"^s, Arg.Unit (set_stop_after p), " Stop after "^msg)
 
@@ -213,8 +213,8 @@ let options = [
       " Configure how callee-saved registers are spilled in export functions";
     "-pall"    , Arg.Unit set_all_print, " Print program after each compilation steps";
     "-print-dependencies", Arg.Set print_dependencies, " Print dependencies and exit";
-    "-intel", Arg.Unit (set_syntax `Intel), " Use intel syntax (default is AT&T)"; 
-    "-ATT", Arg.Unit (set_syntax `ATT), " Use AT&T syntax (default is AT&T)"; 
+    "-intel", Arg.Unit (set_syntax `Intel), " Use intel syntax (default is AT&T)";
+    "-ATT", Arg.Unit (set_syntax `ATT), " Use AT&T syntax (default is AT&T)";
     "-call-conv", Arg.Symbol (["windows"; "linux"], set_cc), " Select calling convention (default depends on host architecture)";
     "-arch", Arg.String set_target_arch,
       Printf.sprintf "{%s} Select target arch (default is x86-64)"

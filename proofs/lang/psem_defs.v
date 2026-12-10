@@ -273,4 +273,3 @@ Notation "'Let' ( n , t ) ':=' s '.[' v ']' 'in' body" :=
 
 Notation "'Let' ( n , t ) ':=' gd ',' s '.[' v ']' 'in' body" :=
   (@on_arr_var _ (get_gvar gd s.(evm) v) (fun n (t:WArray.array n) => body)) (at level 25, gd at level 0, s at level 0, right associativity).
-

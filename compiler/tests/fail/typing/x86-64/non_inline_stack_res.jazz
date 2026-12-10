@@ -13,4 +13,3 @@ export fn main() -> reg u64 {
   r += t[1];
   return r;
 }
-

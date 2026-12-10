@@ -9,7 +9,7 @@ return r1, r;
 
 export fn g(reg u64 r1) -> reg u64 {
 reg u64 r;
-r  = r1; 
-r  = !r;  
+r  = r1;
+r  = !r;
 return r;
 }

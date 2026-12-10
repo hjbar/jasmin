@@ -1,4 +1,4 @@
-export fn test (reg u64 in) { 
+export fn test (reg u64 in) {
   reg u128 x y z;
   reg u256 xx yy zz;
 

@@ -41,10 +41,10 @@ val get_fun_def : 'a * ('b, 'c, 'asm) gfunc list -> funname -> ('b, 'c, 'asm) gf
 
 (*------------------------------------------------------------*)
 val wsize_of_int : int -> Wsize.wsize
-                            
+
 (*------------------------------------------------------------*)
 val env_of_list : Var.t list -> Apron.Environment.t
- 
+
 (*------------------------------------------------------------*)
 (* Mpq Utils *)
 
@@ -56,16 +56,16 @@ val mpqf_of_z : Z.t -> Mpqf.t
 
 (*------------------------------------------------------------*)
 (* Coeff and Interval Utils *)
-                                 
+
 val scalar_to_zint   : Scalar.t   -> Z.t option
 val interval_to_zint : Interval.t -> Z.t option
-    
+
 val to_int          : Coeff.t  -> Coeff.t
 val s_to_mpqf       : Scalar.t -> Mpqf.t
-                                    
+
 val scalar_add      : Scalar.t -> Scalar.t -> Scalar.t
 val coeff_add       : Coeff.t  -> Coeff.t  -> Coeff.t
-                                              
+
 val interval_join   : Interval.t -> Interval.t -> Interval.t
 val interval_meet   : Interval.t -> Interval.t -> Interval.t
 
@@ -92,4 +92,3 @@ val half_modulus : wsize -> Z.t
 val modulus : wsize -> Z.t
 
 val split_div : signedness -> wsize -> exprs -> expr * expr
-

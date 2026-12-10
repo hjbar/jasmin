@@ -43,6 +43,5 @@ export fn test1(reg u64 p)
 
   ap = add(ap, bp);
   store(p, ap);
-  store(p, bp); 
+  store(p, bp);
 }
-

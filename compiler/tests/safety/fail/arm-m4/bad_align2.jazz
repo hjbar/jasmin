@@ -7,6 +7,6 @@ fn main(reg u32 pt) -> reg u32 {
     tmp = [:u32 pt + i];
     i += 1;
   }
-  
+
   return tmp;
 }

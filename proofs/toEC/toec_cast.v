@@ -125,4 +125,3 @@ Definition toec_cast_prog (p : prog) : prog :=
 
 End PROGT.
 End TOEC_CAST.
-

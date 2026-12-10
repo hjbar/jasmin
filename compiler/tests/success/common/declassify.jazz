@@ -24,4 +24,3 @@ export fn slice(reg ptr u32[2] data) -> reg u32, reg u32 {
   reg u32 x = data[0], y = end[0];
   return x, y;
 }
-

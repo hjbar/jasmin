@@ -21,7 +21,7 @@ module MakeAbsNumProf (A : NumWrap) : AbsNumType
 
 (*---------------------------------------------------------------*)
 (* Disjunctive Domain With Profiling *)
-                                                                 
+
 module type DisjWrap = sig
   val prefix : string
   module Num : AbsDisjType

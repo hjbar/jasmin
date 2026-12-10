@@ -17,12 +17,12 @@ end = struct
   let record s =
     let () = assert (not (List.mem_assoc s !lrec)) in
     lrec := (s,(0,0.)) :: !lrec
-              
+
   let is_recorded s = List.mem_assoc s !lrec
 
   let call s t =
     lrec := assoc_up s (fun (x,t') -> (x + 1,t +. t')) !lrec
-  
+
   let reset_all () = lrec := []
 
   let print fmt () =
@@ -48,9 +48,9 @@ module MakeAbsNumProf (A : NumWrap) : AbsNumType with type t = A.Num.t = struct
 
   (*----------------------------------------------------------------*)
   (* Profiling for the new functions. *)
-  let record s = Prof.record (A.prefix^s) 
+  let record s = Prof.record (A.prefix^s)
 
-  let call s = Prof.call (A.prefix^s)   
+  let call s = Prof.call (A.prefix^s)
 
 
   (*----------------------------------------------------------------*)
@@ -77,7 +77,7 @@ module MakeAbsNumProf (A : NumWrap) : AbsNumType with type t = A.Num.t = struct
 
   let () = record "meet_list"
   let meet_list x =
-    let t = Sys.time () in 
+    let t = Sys.time () in
     let r = A.Num.meet_list x in
     let () = call "meet_list" (Sys.time () -. t) in
     r
@@ -196,7 +196,7 @@ module MakeAbsNumProf (A : NumWrap) : AbsNumType with type t = A.Num.t = struct
 
 end
 
- 
+
 (*---------------------------------------------------------------*)
 module type DisjWrap = sig
   val prefix : string
@@ -225,12 +225,12 @@ module MakeAbsDisjProf (A : DisjWrap) : AbsDisjType = struct
   let set_rel        = A.Num.set_rel
   let set_unrel      = A.Num.set_unrel
   let dom_st_update  = A.Num.dom_st_update
-                         
+
   (*----------------------------------------------------------------*)
   (* Profiling for the new functions. *)
-  let record s = Prof.record ("D."^s) 
+  let record s = Prof.record ("D."^s)
 
-  let call s = Prof.call ("D."^s) 
+  let call s = Prof.call ("D."^s)
 
   (*----------------------------------------------------------------*)
   let () = record "of_box"

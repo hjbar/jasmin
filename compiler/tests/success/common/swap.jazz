@@ -17,22 +17,22 @@ export fn main (reg u32 x y) -> reg u32 {
 
   x,y = #swap(x,y);
   aux = pt1[0];
-  x += aux; 
+  x += aux;
   aux = pt1[1];
-  x += aux; 
+  x += aux;
   aux = pt2[0];
-  x += aux; 
+  x += aux;
   aux = pt2[1];
   x += aux;
   t1 = pt1;
   t2 = pt2;
 
   aux = t1[0];
-  x += aux; 
+  x += aux;
   aux = t1[1];
   x += aux;
-  aux = t2[0]; 
-  x += aux; 
+  aux = t2[0];
+  x += aux;
   aux = t2[1];
   x += aux;
   x = x;

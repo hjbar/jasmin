@@ -1,4 +1,4 @@
-export fn BS2POLVECq(reg u32 b) 
+export fn BS2POLVECq(reg u32 b)
 {
   reg u32 tmp;
 

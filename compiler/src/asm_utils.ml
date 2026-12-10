@@ -160,4 +160,3 @@ let declassify_val pp_asm_arg_ty lty a =
     let sa = pp_asm_arg_ty lty a in
     let s = Format.sprintf "declassify_val %s %s" (PrintCommon.string_of_ltype lty) sa in
     [Comment s]
-

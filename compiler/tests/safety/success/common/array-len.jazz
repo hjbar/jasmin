@@ -14,7 +14,7 @@ fn fillhalf(stack u32[16] blk, reg u32 cond) -> stack u32[16] {
       blk[i] = j;
     }
   }
-  
+
   return blk;
 }
 
@@ -36,6 +36,6 @@ fn array() -> reg u32 {
     k = blk[i];
     res += k;
   }
-  
+
   return res;
 }

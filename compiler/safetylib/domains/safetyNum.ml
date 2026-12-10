@@ -6,7 +6,7 @@ open Wsize
 
 open SafetyUtils
 open SafetyVar
-open SafetyExpr 
+open SafetyExpr
 open SafetyConstr
 open SafetyInterfaces
 
@@ -53,7 +53,7 @@ let thresholds_zero env tl =
   (* List.map (fun v ->
    *     Lincons1.make (lcons env v (Mpqf.of_int 0) false true) Lincons0.SUPEQ
    *   ) vars *)
-    
+
 let thresholds_vars env tl =
   let vars = Environment.vars env
              |> fst
@@ -76,12 +76,12 @@ let thresholds_param env param tl =
 
   let vars = fst (Environment.vars env)
              |> Array.to_list in
-  
+
   let param_rels = List.filter_map (fun v -> match mvar_of_avar v with
       | MinLocal gv ->
         if List.mem gv.v_name param_rels then Some v else None
       | _ -> None) vars in
-  
+
   let thrs_v v tl =
     List.fold_left (fun acc inv ->
         let e = Linexpr1.make env in
@@ -190,7 +190,7 @@ end = struct
             pp_coef_var_list pos pp_typ
             (typ, false)
             Coeff.print (Coeff.neg cst)
-        else 
+        else
           Format.fprintf fmt "%a %a %a + %a"
             pp_coef_var_list (neg_list neg)
             pp_typ (typ, true) pp_coef_var_list pos Coeff.print cst
@@ -202,7 +202,7 @@ end = struct
         else if pos = [] then
           Format.fprintf fmt "%a %a %a" pp_coef_var_list (neg_list neg)
             pp_typ (typ, true) Coeff.print (cst)
-        else 
+        else
           Format.fprintf fmt "%a %a %a + %a" pp_coef_var_list pos
             pp_typ (typ, false) pp_coef_var_list (neg_list neg)
             Coeff.print (Coeff.neg cst)
@@ -217,7 +217,7 @@ end = struct
     let l = read (Lincons1.array_length ea -1) in
     match l with
     | [] -> Format.fprintf fmt "⊤"
-    | _ -> 
+    | _ ->
       Format.fprintf fmt "{%a}"
         (Format.pp_print_list ~pp_sep:(fun fmt () -> Format.fprintf fmt ", ")
                                    pp_lincons) l
@@ -242,11 +242,11 @@ module BoxManager : AprManager with type t = Box.t = struct
   let man = Box.manager_alloc ()
 end
 
-let top_box env = 
+let top_box env =
   let bman = BoxManager.man in
   Abstract1.top bman env
 
-let bottom_box env = 
+let bottom_box env =
   let bman = BoxManager.man in
   Abstract1.bottom bman env
 
@@ -275,7 +275,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
   let () = SafetyVar.reset ()
 
   let is_relational () = Ppl.manager_is_ppl man
-    
+
   let make l =
     let vars = u8_blast_vars ~blast_arrays:true l |>
                List.map avar_of_mvar in
@@ -314,11 +314,11 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
     let a_list = lce_list a_list in
     Abstract1.join_array man (Array.of_list a_list)
 
-  let earray_to_list ea = 
+  let earray_to_list ea =
     List.init
       (Lincons1.array_length ea)
       (fun i -> Lincons1.array_get ea i)
-    
+
   let to_earray env l =
     let arr = Lincons1.array_make env (List.length l) in
     let () = List.iteri (fun i c -> Lincons1.array_set arr i c) l in
@@ -367,9 +367,9 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
   let widening oc a a' =
     let a,a' = lce a a' in
     let env = Abstract1.env a in
-    
+
     let thrs = compute_thresholds env oc in
-    
+
     (* Be careful to join a and a' before calling widening. Some abstract domain,
        e.g. Polka, seem to assume that a is included in a'
        (and may segfault otherwise!). *)
@@ -404,7 +404,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
         | Mlocal  (AarraySlice (_,ws,_))
         | Mglobal (AarraySlice (_,ws,_)) -> ws = U8
         | _ -> true) vs)
-      
+
   (* v and v_list should not contain Mlocal (AarrayEl) or Mglobal
      (AarrayEl) elements of size different than U8. *)
   let expand_man man a v v_list =
@@ -416,8 +416,8 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
      (AarrayEl) elements of size different than U8. *)
   let fold_man man a v_list =
     check_u8 (v_list);
-    (* PPL implementation of the fold operation is bugged. *)   
-    (* let v_array = Array.of_list (List.map avar_of_mvar v_list) in 
+    (* PPL implementation of the fold operation is bugged. *)
+    (* let v_array = Array.of_list (List.map avar_of_mvar v_list) in
      * Abstract1.fold man a v_array *)
 
     (* We do it instead using assignments and joins. *)
@@ -425,7 +425,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
       | v :: vs -> v, vs
       | [] -> raise (Failure "fold_man: empty list") in
     let env = Abstract1.env a in
-    
+
     let ass = List.map (fun v' ->
         let ev' = Texpr1.of_expr env (Texpr1.Var v') in
         Abstract1.assign_texpr man a v ev' None) vs in
@@ -441,7 +441,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
 
     Abstract1.change_environment man a new_env false
 
-  
+
   let expand a v v_list = expand_man man a v v_list
 
   let fold a v_list = fold_man man a v_list
@@ -481,7 +481,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
   let bound_texpr = bound_texpr_man man
 
   let bound_variable t v = match v with
-    | Mglobal (AarraySlice _) 
+    | Mglobal (AarraySlice _)
     | Mlocal  (AarraySlice _) ->
       bound_texpr t (Mtexpr.var v)
     | _ -> Abstract1.bound_variable man t (avar_of_mvar v)
@@ -515,7 +515,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
     let map,es = List.fold_left (fun (map,acc) e ->
         let map,e = Mtexpr.weak_transf map e in
         map, e :: acc)
-        (Mm.empty,[]) es in 
+        (Mm.empty,[]) es in
     let es = List.rev es in
     let a = add_weak_cp a map in
 
@@ -526,15 +526,15 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
           let v_cp = Temp ("weaklv_" ^ string_of_mvar v,0, ty_mvar v) in
           ( expand a v [v_cp], v_weak :: v_weaks, v_cp :: v_copies )
         else
-          ( a, v_weak :: v_weaks, v :: v_copies ) 
+          ( a, v_weak :: v_weaks, v :: v_copies )
       ) (a,[],[]) vs in
     let v_copies = List.rev v_copies in
     let v_weaks = List.rev v_weaks in
-    
+
     (* If v_copies are not in the environment, we add them *)
     let env = List.fold_left (fun env v_cp ->
         env_add_mvar env v_cp
-      ) (Abstract1.env a) v_copies in 
+      ) (Abstract1.env a) v_copies in
 
     (* We add the variables in the expressions to the environment *)
     let env = List.fold_left (fun env e ->
@@ -545,10 +545,10 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
     (* If the domain is relational, and if e contains a modulo, then we just
        return the interval of variations of e (i.e. we forget all relations
        between v_cp and the other variables). *)
-    let es = List.map (fun e -> 
+    let es = List.map (fun e ->
         if e_complex e then
           let int = Coeff.Interval (bound_texpr a e) in
-          Texpr1.cst env int 
+          Texpr1.cst env int
         else Mtexpr.to_aexpr e env
       ) es in
 
@@ -578,7 +578,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
 
   let assign_expr ?force:(force=false) a ves =
     let prepare (v,e) = match v with
-      | Mglobal (AarraySlice (gv,ws,offset)) 
+      | Mglobal (AarraySlice (gv,ws,offset))
       | Mlocal  (AarraySlice (gv,ws,offset)) ->
         List.fold_right (fun j ves ->
             let p = offset + j in
@@ -591,16 +591,16 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
             (mvj,mej) :: ves
           )
           (List.init (size_of_ws ws) (fun j -> j))
-          []          
+          []
       | _ -> [v, e]
     in
-    
+
     let ves = List.concat (List.map prepare ves) in
     let vs,es = List.split ves in
     assign_expr_aux force a vs es
 
   module PP = PP(Manager)
-      
+
   let print : ?full:bool -> Format.formatter -> t -> unit =
     fun ?full:(full=false) fmt a ->
       if full && (is_relational ()) then
@@ -645,12 +645,12 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
     let bman = BoxManager.man in
     assert (Array.length vars <> 0);
     Abstract1.of_box bman env vars Abstract1.(box.interval_array)
-        
+
   let to_box :  t -> Box.t Abstract1.t = fun a ->
     (* We do this because box1 does not behave correctly on empty env *)
-    if Abstract1.is_top man a then 
+    if Abstract1.is_top man a then
       top_box (Abstract1.env a)
-    else if Abstract1.is_bottom man a then 
+    else if Abstract1.is_bottom man a then
       bottom_box (Abstract1.env a)
     else to_box1 a |> box1_to_box
 
@@ -663,10 +663,10 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
     Abstract1.of_box man env vars Abstract1.(box.interval_array)
 
   let of_box : Box.t Abstract1.t -> t = fun a ->
-    let bman = BoxManager.man in 
-    if Abstract1.is_top bman a then 
+    let bman = BoxManager.man in
+    if Abstract1.is_top bman a then
       Abstract1.top man (Abstract1.env a)
-    else if Abstract1.is_bottom bman a then 
+    else if Abstract1.is_bottom bman a then
       Abstract1.bottom man (Abstract1.env a)
     else
       Abstract1.to_box bman a |> of_box1
@@ -732,10 +732,10 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
     if trivially_false man a cnstr then false
     else
       let e = Mtcons.get_expr cnstr in
-      
+
       (* We use a different variable for each occurrence of weak variables *)
       let map,mexpr = Mtexpr.weak_transf Mm.empty e in
-      
+
       let env = prepare_env (Abstract1.env a) mexpr in
       match Mtexpr.to_linexpr mexpr env with
       | None -> false
@@ -745,7 +745,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
         Abstract1.sat_lincons man a lin
 
   let sat_constr a c = sat_constr_man man a c
-  
+
   let unify a a' = Abstract1.unify man a a'
 
   let change_environment a mvars =
@@ -765,7 +765,7 @@ module AbsNumI (Manager : AprManager) (PW : ProgWrap) : AbsNumType = struct
 
     let nvars = List.filter (fun x -> not (List.mem x rem_vars)) vars in
     let new_env = env_of_list nvars in
-    
+
     Abstract1.change_environment man a new_env false
 
   let get_env a = Abstract1.env a

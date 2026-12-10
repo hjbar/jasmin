@@ -17,5 +17,3 @@ export fn foo (reg u64 x) -> reg u64 {
   r = x;
   return r;
 }
-
-

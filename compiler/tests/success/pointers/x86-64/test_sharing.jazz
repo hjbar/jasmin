@@ -24,5 +24,3 @@ export fn main(reg u64 in) -> reg u64 {
   r = x;
   return r;
 }
-     
-       

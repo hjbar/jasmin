@@ -3,7 +3,7 @@ fn loop(reg u64 x) -> reg u64 {
    reg ptr u64[1] p;
    stack ptr u64[1] sp;
    reg u64 y;
-   
+
    s[0] = x;
    p = s;
    sp = p;

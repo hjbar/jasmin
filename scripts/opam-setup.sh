@@ -11,4 +11,3 @@ else
   opam pin --yes --no-depexts --no-action add compiler
 fi
 opam install --yes --no-depexts --deps-only jasmin
-

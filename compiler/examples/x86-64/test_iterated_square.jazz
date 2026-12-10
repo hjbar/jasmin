@@ -67,7 +67,7 @@ fn iterated_square(reg u64[4] xa, stack u64 n) -> reg u64[4] {
 
   while {
     // nop but indique to the compiler that the previous value of z is not important
-    ArrayInit(z); 
+    ArrayInit(z);
     //
     rax = xa[1];
     rdx, rax = rax * xa[0];
@@ -169,4 +169,3 @@ export fn iterated_square_export(reg u64 xap, reg u64 n) {
   [xap + 16] = xa[2];
   [xap + 24] = xa[3];
 }
-

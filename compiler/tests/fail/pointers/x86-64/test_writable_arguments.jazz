@@ -12,4 +12,3 @@ export fn gfail() -> reg u64{
   r = s[0];
   return r;
 }
-

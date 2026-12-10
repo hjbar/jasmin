@@ -1,10 +1,10 @@
 u256 a_global = 219 *16u16 5;
 u128 other_global = 219 *8u16 5;
 
-export 
+export
 fn toto () -> reg u64 {
    reg u256 x, y;
-   reg u128 v, w; 
+   reg u128 v, w;
    reg u64 r = 1;
    x = #set0_256();
    y = (256u)r;

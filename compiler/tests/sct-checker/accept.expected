@@ -9,7 +9,7 @@ modmsf id : #poly = { n = k, s = k} ->
 #poly = { n = k, s = k}
 output corruption: #public
  constraints:
-k <= k, 
+k <= k,
 
 nomodmsf id1 : #poly = { n = k, s = k} ->
 #poly = { n = k, s = k}
@@ -323,13 +323,13 @@ modmsf fig5b : #[ptr = transient, val = { n = d, s = d}] ->
 #poly = { n = d, s = d}
 output corruption: #public
  constraints:
-d <= d, 
+d <= d,
 
 modmsf fig5c : #[ptr = transient, val = { n = d, s = d}] ->
 #poly = { n = d, s = d}
 output corruption: #public
  constraints:
-d <= d, 
+d <= d,
 
 modmsf fig6a : #[ptr = transient, val = secret] *
                #[ptr = transient, val = transient] * #transient * #transient ->
@@ -370,5 +370,3 @@ modmsf while_first_branch : #public * #secret ->
 #public
 output corruption: #public
  constraints:
-
-

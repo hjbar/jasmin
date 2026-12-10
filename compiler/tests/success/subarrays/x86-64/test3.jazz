@@ -28,7 +28,7 @@ export fn bad() -> reg u64 {
   r = t[0];
   r += x[0];
   return r;
-} 
+}
 
 */
 
@@ -63,7 +63,6 @@ export fn bad() -> reg u64 {
   r = t;
   r += x;
   return r;
-} 
+}
 
 */
-  

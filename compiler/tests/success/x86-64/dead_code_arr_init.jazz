@@ -8,5 +8,3 @@ fn foo (reg u64 x) -> reg u64 {
    x = t[0];
    return x;
 }
-
-

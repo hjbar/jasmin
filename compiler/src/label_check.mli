@@ -17,7 +17,7 @@ type duplicate_label_warn = {
   conflict_decl : function_label;
 }
 
-(** 
+(**
 Function that print a duplicate_label_warn using Utils.warning
 @param error : duplicate_label_warn
 *)
@@ -28,6 +28,6 @@ Check if functions have conflicting names when translated to their assembly labe
 It return the list of conflict errors detected.
 The way error are handled is let to the calling function.
 @param prog : program to check
-@return : duplicate_label_warn list 
+@return : duplicate_label_warn list
 *)
 val get_labels_errors : ('len,'info,'asm) gprog -> duplicate_label_warn list

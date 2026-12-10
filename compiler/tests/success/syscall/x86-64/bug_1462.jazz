@@ -2,4 +2,3 @@ export fn main() {
   stack u8[1] s;
   _ = #randombytes(s);
 }
-

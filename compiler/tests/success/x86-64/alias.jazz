@@ -31,7 +31,7 @@ p[0] = x;
 return p;
 }
 
-/* TODO this should be move in Fail 
+/* TODO this should be move in Fail
 
 u64[2] g = {0, 1};
 
@@ -46,7 +46,7 @@ fn titi() -> reg u64 {
    s[1] = 1;
    r = s[1];
    return r;
-}  
+}
 
 */
 
@@ -63,5 +63,5 @@ fn titi1() -> reg u64 {
    s = merge1(g1);
    r = s;
    return r;
-}  
+}
 */

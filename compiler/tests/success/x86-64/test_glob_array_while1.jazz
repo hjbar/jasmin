@@ -10,8 +10,8 @@ export fn sum () -> reg u64 {
   for i1 = 0 to 4 {
      gt1[i1] = i1;
   }
-  gt2 = gt1; 
-  r = 0; 
+  gt2 = gt1;
+  r = 0;
   i = 0;
   while (i < 4) {
     r += gt1[i];
@@ -21,7 +21,6 @@ export fn sum () -> reg u64 {
   while (i < 4) {
     r += gt2[i];
     i += 1;
-  }   
+  }
   return r;
 }
-

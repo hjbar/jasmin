@@ -5,10 +5,10 @@ open Apron
 
 open SafetyUtils
 open SafetyVar
-open SafetyExpr 
+open SafetyExpr
 open SafetyConstr
 open SafetyPreanalysis
-  
+
 (*---------------------------------------------------------------*)
 module type ProgWrap = sig
   type extended_op
@@ -55,7 +55,7 @@ module type AbsNumType = sig
   val assign_expr : ?force:bool -> t -> (mvar * Mtexpr.t) list -> t
 
   val sat_constr : t -> Mtcons.t -> bool
-    
+
   val meet_constr : t -> Mtcons.t -> t
   val meet_constr_list : t -> Mtcons.t list -> t
 
@@ -85,7 +85,7 @@ module type AbsNumProdT = sig
   (* Overwrite [AbsNumType] signature for [of_box].
      We use the domain information in the argument of type [t]. *)
   val of_box : Box.t Abstract1.t -> t -> t
-    
+
   val set_rel   : t -> mvar -> t
   val set_unrel : t -> mvar -> t
 
@@ -96,7 +96,7 @@ end
 
 
 (*---------------------------------------------------------------*)
-(* Trace partitionning, see the description of the [node] type in 
+(* Trace partitionning, see the description of the [node] type in
    the module [Ptree]. *)
 module type AbsDisjType = sig
   include AbsNumProdT
@@ -104,7 +104,7 @@ module type AbsDisjType = sig
   (* Make a top value with *no* disjunction *)
   val top_no_disj : t -> t
 
-  (* [to_shape t shp] : lifts [t] to the shape of [shp] 
+  (* [to_shape t shp] : lifts [t] to the shape of [shp]
      Remark: [t] must be without disjunction. *)
   val to_shape : t -> t -> t
 
@@ -138,7 +138,7 @@ module type SymExpr = sig
 
   val assign_expr  : ?force:bool -> t -> (mvar * Mtexpr.t) list -> t
   val assign_bexpr : t -> mvar -> btcons -> t
-    
+
   val meet : t -> t -> t
   val join : t -> t -> t
   val widening : t -> t -> t
@@ -264,11 +264,11 @@ module type AbsNumBoolType = sig
 
   (* Make a top value define on the same variables that the argument.
      All variables are assumed *not* initialized.
-     All variables alias to everybody. 
+     All variables alias to everybody.
      There are no disjunction. *)
   val top_ni : t -> t
 
-  (* [to_shape t shp] : lifts [t] to the shape of [shp] 
+  (* [to_shape t shp] : lifts [t] to the shape of [shp]
      Remark: [t] must be without disjunction. *)
   val to_shape : t -> t -> t
 
@@ -290,4 +290,3 @@ module type AbsNumBoolType = sig
   val pop_cnstr_blck : t -> L.i_loc -> t
   val pop_all_blcks  : t -> t
 end
-

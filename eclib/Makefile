@@ -1,7 +1,7 @@
 # -*- Makefile -*-
 
 # --------------------------------------------------------------------
-ECCONF   := tests.config 
+ECCONF   := tests.config
 ECARGS   ?=
 CHECKS   ?= jasmin
 

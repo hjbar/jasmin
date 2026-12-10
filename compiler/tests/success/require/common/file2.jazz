@@ -7,4 +7,3 @@ export fn main(reg u32 x y) -> reg u32 {
    r2 = r1;
    return r2;
 }
-

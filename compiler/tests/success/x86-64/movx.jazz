@@ -1,23 +1,23 @@
 export fn f(reg u64 x) -> reg u64 {
   #[mmx] reg u64 e;
-  
+
   e = #MOVX(x);
   x = #MOVX(e);
 
   e = x;
-  x = e; 
-  
+  x = e;
+
   #[mmx] reg u32 d;
 
   reg u32 x1;
 
   d = #MOVX_32(x);
   x1 = #MOVX_32(d);
-  x  = (64u)x1; 
+  x  = (64u)x1;
 
   d = x;
   x1 = d;
-  x  = (64u)x1; 
+  x  = (64u)x1;
 
   stack u64[1] s;
   reg ptr u64[1] r;
@@ -31,6 +31,6 @@ export fn f(reg u64 x) -> reg u64 {
   r[0] += 1;
   s = r;
   x += s[0];
-  
-  return x;     
+
+  return x;
 }

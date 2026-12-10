@@ -9,5 +9,5 @@ fn test() {
   while ((! cf) && (! zf))
   {
     i += 1;
-  } 
+  }
 }

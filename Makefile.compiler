@@ -8,4 +8,3 @@ clean:
 install:
 	$(MAKE) -C compiler install
 	$(MAKE) -C eclib install
-

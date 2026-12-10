@@ -53,4 +53,3 @@ Definition toec_while_prog : prog -> prog := map_prog toec_while_fun.
 
 End PROGT.
 End TOEC_WHILE.
-
