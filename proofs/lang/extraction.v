@@ -86,7 +86,12 @@ Separate Extraction
   armv8a_instr_decl
   armv8a_extra
   armv8a_params
+  wasm_decl
+  wasm_instr_decl
+  wasm_extra
+  wasm_params
   compiler
+  compiler_wasm
   wint_int
   toec_prog
   type_checking.
