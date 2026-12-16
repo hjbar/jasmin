@@ -70,19 +70,17 @@ val compile :
   ?callee_saved_strategy:Utils.callee_saved_strategy ->
   _ prog ->
   (('asm_op, 'extra_op) Arch_extra.extended_op_gen, unit, unit) Expr._prog ->
-  ('asm_op, 'extra_op) Arch_extra.extended_op_gen Expr.uprog Compiler_util.cexec
+  ('asm_op, 'extra_op) Arch_extra.extended_op_gen Expr._sprog Compiler_util.cexec
 
 val compiler_back_end :
   (module Arch_full.Arch_wasm
-     with type asm_op = 'asm_op
-      and type cond = 'cond
-      and type extra_op = 'extra_op
-      and type reg = 'reg
+     with type reg = 'reg
       and type regx = 'regx
+      and type xreg = 'xreg
       and type rflag = 'rflag
-      and type xreg = 'xreg) ->
-  (debug:bool ->
-  Compiler_wasm.compiler_step ->
-  (unit, ('asm_op, 'extra_op) Arch_extra.extended_op_gen) Prog.prog -> unit) ->
-  ('asm_op, 'extra_op) Arch_extra.extended_op_gen Expr.uprog ->
+      and type cond = 'cond
+      and type asm_op = 'asm_op
+      and type extra_op = 'extra_op) ->
+  _ prog ->
+  ('asm_op, 'extra_op) Arch_extra.extended_op_gen Expr._sprog ->
   ('reg, 'regx, 'xreg, 'rflag, 'cond, 'asm_op) Arch_decl.asm_prog Compiler_util.cexec

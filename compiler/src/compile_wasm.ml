@@ -522,5 +522,30 @@ let compile (type reg regx xreg rflag cond asm_op extra_op)
 
 (* -------------------------------------------------------------------- *)
 
-let compiler_back_end _prog =
+let compiler_back_end (type reg regx xreg rflag cond asm_op extra_op)
+  (module Arch : Arch_full.Arch_wasm
+     with type reg = reg
+      and type regx = regx
+      and type xreg = xreg
+      and type rflag = rflag
+      and type cond = cond
+      and type asm_op = asm_op
+      and type extra_op = extra_op)
+  ((gd, _) : _ prog)
+  (sprog : (asm_op, extra_op) Arch_extra.extended_op_gen Expr._sprog) =
+
+  let sprog = Conv.prog_of_csprog sprog in
+
+  if !debug then begin
+    Format.eprintf "/* -------------------------------------------------------------------- */@.";
+    Format.eprintf "/* START make cast explicit */@."
+  end;
+  let ((funcs, _) as sprog) = Explicit_cast.make_explicit (module Arch) gd sprog in
+  if !debug then begin
+    Format.fprintf Format.std_formatter "%a\n%!" (Printer.pp_sprog ~debug:!debug Arch.pointer_data Arch.msf_size Arch.asmOp) sprog;
+    Format.eprintf "/* END make cast explicit */@.";
+    Format.eprintf "/* -------------------------------------------------------------------- */@."
+  end;
+
+  ignore funcs;
   hierror ~loc:Lnone ~kind:"WASM backend" "the WASM backend is not implemented"

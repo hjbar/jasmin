@@ -158,8 +158,8 @@ let main_wasm infile =
     | Utils0.Error e ->
       let e = Conv.error_of_cerror (Printer.pp_err ~debug:!debug) e in
       raise (HiError e)
-    | Utils0.Ok uprog ->
-      begin match Compile_wasm.compiler_back_end (module Arch) visit_prog_after_pass uprog with
+    | Utils0.Ok sprog ->
+      begin match Compile_wasm.compiler_back_end (module Arch) prog sprog with
       | Utils0.Error e ->
         let e = Conv.error_of_cerror (Printer.pp_err ~debug:!debug) e in
         raise (HiError e)
