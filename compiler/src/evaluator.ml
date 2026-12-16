@@ -194,6 +194,20 @@ let run (type asm_op extra_op)
   let scs0 = Syscall_ocaml.initial_state () in
   exec ep spp sip scs0 p ii fn args m
 
+let run_wasm (type asm_op extra_op)
+      (module A : Arch_full.Arch_wasm
+              with type asm_op = asm_op
+               and type extra_op = extra_op)
+      (p : (asm_op, extra_op) Arch_extra.extended_op_gen Expr.uprog)
+      ii fn args m =
+  let ep = Sem_params_of_arch_extra.ep_of_asm_e A.asm_e Syscall_ocaml.sc_sem in
+  let spp = Sem_params_of_arch_extra.spp_of_asm_e A.asm_e in
+  let sip =
+    Sem_params_of_arch_extra.sip_of_asm_e A.asm_e Syscall_ocaml.sc_sem
+  in
+  let scs0 = Syscall_ocaml.initial_state () in
+  exec ep spp sip scs0 p ii fn args m
+
 (* ----------------------------------------------------------- *)
 let pp_undef fmt cty =
   let pp_ctype fmt cty =

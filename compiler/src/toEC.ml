@@ -2081,12 +2081,14 @@ struct
     | ARM_M _ -> "JModel_arm_m"
     | ARMv8A -> "JModel_arm_a"
     | RISCV  -> "JModel_riscv"
+    | WASM -> "JModel_wasm"
 
   let lib_slh env = match Env.arch env with
     | X86_64 -> "SLH64"
     | ARM_M _ -> "SLH32"
     | ARMv8A -> "SLH64"
     | RISCV  -> "SLH32"
+    | WASM -> "SLH32"
 
   let ec_glob_decl env global_options (x,d) =
     let gsign = Option.default global_options.gsign (gsign_of_annot x.v_annot) in

@@ -27,6 +27,15 @@ module Core_arch_ARMV8A : Arch_full.Core_arch
    and type asm_op = Armv8a_instr_decl.armv8a_asm_op
    and type extra_op = Armv8a_extra.armv8a_extra_op
 
+module Core_arch_WASM : Arch_full.Core_arch_wasm
+  with type reg = Wasm_decl.register
+   and type regx = Arch_utils.empty
+   and type xreg = Arch_utils.empty
+   and type rflag = Arch_utils.empty
+   and type cond = Wasm_decl.condt
+   and type asm_op = Wasm_instr_decl.wasm_op
+   and type extra_op = Arch_utils.empty
+
 open X86_decl
 
 val core_arch_x86 :
@@ -42,3 +51,6 @@ val core_arch_x86 :
 
 val get_arch_module :
   Architecture.architecture -> Glob_options.call_conv -> (module Arch_full.Arch)
+
+val get_arch_module_wasm :
+  Architecture.architecture -> (module Arch_full.Arch_wasm)

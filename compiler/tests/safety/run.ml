@@ -62,6 +62,7 @@ let load_and_analyze ~fmt ~safety_param expect path arch =
 let load_and_analyze ~fmt ~safety_param expect path =
   function
   | ARMv8A -> () (* TODO: enable when the safety checker is implemented for ARMv8-A *)
+  | WASM -> () (* TODO: enable when the safety checker is implemented for WASM *)
   | arch -> load_and_analyze ~fmt ~safety_param expect path arch
 
 let doit ~fmt expect archs path () =

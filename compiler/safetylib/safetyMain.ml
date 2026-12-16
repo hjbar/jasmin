@@ -69,3 +69,6 @@ let get_arch_with_analyze arch call_conv : (module ArchWithAnalyze) =
           hierror ~loc:Lnone ~kind:"safety analysis"
             "the safety checker is not implemented for ARMv8-A"
       end)
+  | WASM ->
+      hierror ~loc:Lnone ~kind:"safety analysis"
+        "the safety checker is not implemented for WASM"

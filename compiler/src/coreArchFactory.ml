@@ -1,6 +1,7 @@
 open Glob_options
 open Architecture
 open X86_decl
+open Utils
 
 let core_arch_arm (c : Arm_mcore.t) :
     (module Arch_full.Core_arch
@@ -22,6 +23,10 @@ end)
 
 module Core_arch_ARMV8A = Armv8a_arch_full.Armv8a (struct
   let call_conv = Armv8a_decl.armv8a_call_conv
+end)
+
+module Core_arch_WASM = Wasm_arch_full.Wasm (struct
+  let call_conv = Wasm_decl.wasm_linux_call_conv
 end)
 
 let core_arch_x86 call_conv :
@@ -50,4 +55,13 @@ let get_arch_module arch call_conv : (module Arch_full.Arch) =
                       : Arch_full.Core_arch)
                   | ARM_M c -> (module (val core_arch_arm c) : Arch_full.Core_arch)
                   | ARMv8A -> (module Core_arch_ARMV8A : Arch_full.Core_arch)
-                  | RISCV -> (module Core_arch_RISCV : Arch_full.Core_arch))))
+                  | RISCV -> (module Core_arch_RISCV : Arch_full.Core_arch)
+                  | WASM -> hierror ~loc:Lnone ~kind:"compiler error" ~internal:true
+                              "Wasm arch cannot be instantiate with get_arch_module")))
+
+let get_arch_module_wasm arch : (module Arch_full.Arch_wasm) =
+  (module Arch_full.Arch_from_Core_arch_wasm
+            ((val match arch with
+                  | WASM -> (module Core_arch_WASM : Arch_full.Core_arch_wasm)
+                  | _ -> hierror ~loc:Lnone ~kind:"compiler error" ~internal:true
+                          "Except Wasm, arch module cannot be instantiate with get_arch_module_wasm")))

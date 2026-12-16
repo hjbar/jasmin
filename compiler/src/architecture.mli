@@ -5,6 +5,7 @@ type architecture =
   | ARM_M of Arm_mcore.t
   | ARMv8A
   | RISCV
+  | WASM
 
 val all_architectures : architecture list
 

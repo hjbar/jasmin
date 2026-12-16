@@ -26,5 +26,16 @@ val run :
   Low_memory.Memory.mem ->
   Low_memory.Memory.mem * Values.values
 
+val run_wasm :
+  (module Arch_full.Arch_wasm
+     with type asm_op = 'asm_op
+      and type extra_op = 'extra_op) ->
+  ('asm_op, 'extra_op) Arch_extra.extended_op_gen Expr.uprog ->
+  Expr.instr_info ->
+  CoreIdent.funname ->
+  Values.value list ->
+  Low_memory.Memory.mem ->
+  Low_memory.Memory.mem * Values.values
+
 val pp_val : Format.formatter -> Values.value -> unit
 val pp_error : Format.formatter -> Utils0.error -> unit
