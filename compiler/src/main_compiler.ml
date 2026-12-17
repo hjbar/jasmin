@@ -159,28 +159,16 @@ let main_wasm infile =
       let e = Conv.error_of_cerror (Printer.pp_err ~debug:!debug) e in
       raise (HiError e)
     | Utils0.Ok sprog ->
-      begin match Compile_wasm.compiler_back_end (module Arch) prog sprog with
-      | Utils0.Error e ->
-        let e = Conv.error_of_cerror (Printer.pp_err ~debug:!debug) e in
-        raise (HiError e)
-      | Utils0.Ok asm ->
-        if !Glob_options.print_export_info_json then begin
-          Format.printf "%a" (fun fmt ->
-            PrintExportInfo.pp_export_info_json
-              fmt
-              env
-              prog)
-              asm
-        end;
-        if !outfile <> "" then begin
-          BatFile.with_file_out !outfile (fun out ->
-            let fmt = BatFormat.formatter_of_out_channel out in
-            Format.fprintf fmt "%a%!" Arch.pp_asm asm);
-            if !debug then Format.eprintf "assembly listing written@."
-        end else if List.mem Compiler_wasm.Assembly (List.map to_wasm_step !print_list) then
-            Format.printf "%a%!" Arch.pp_asm asm
-      | exception Annot.AnnotationError (loc, code) -> hierror ~loc:(Lone loc) ~kind:"annotation error" "%t" code
-      end
+      let wprog = Compile_wasm.compiler_back_end (module Arch) prog sprog in
+
+      if !outfile <> "" then begin
+        BatFile.with_file_out !outfile (fun out ->
+          let fmt = BatFormat.formatter_of_out_channel out in
+          Format.fprintf fmt "%a%!" Pp_wasm_ast.pp_module wprog);
+        if !debug then Format.eprintf "assembly listing written@."
+      end else if List.mem Compiler_wasm.Assembly (List.map to_wasm_step !print_list) then
+        Format.printf "%a%!" Pp_wasm_ast.pp_module wprog
+    | exception Annot.AnnotationError (loc, code) -> hierror ~loc:(Lone loc) ~kind:"annotation error" "%t" code
     end
   with
 

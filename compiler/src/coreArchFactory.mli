@@ -53,4 +53,5 @@ val get_arch_module :
   Architecture.architecture -> Glob_options.call_conv -> (module Arch_full.Arch)
 
 val get_arch_module_wasm :
-  Architecture.architecture -> (module Arch_full.Arch_wasm)
+  Architecture.architecture ->
+  (module Arch_full.Arch_wasm with type asm_op = Wasm_instr_decl.wasm_op)

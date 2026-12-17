@@ -522,17 +522,17 @@ let compile (type reg regx xreg rflag cond asm_op extra_op)
 
 (* -------------------------------------------------------------------- *)
 
-let compiler_back_end (type reg regx xreg rflag cond asm_op extra_op)
+let compiler_back_end (type reg regx xreg rflag cond extra_op)
   (module Arch : Arch_full.Arch_wasm
      with type reg = reg
       and type regx = regx
       and type xreg = xreg
       and type rflag = rflag
       and type cond = cond
-      and type asm_op = asm_op
+      and type asm_op = Wasm_instr_decl.wasm_op
       and type extra_op = extra_op)
   ((gd, _) : _ prog)
-  (sprog : (asm_op, extra_op) Arch_extra.extended_op_gen Expr._sprog) =
+  (sprog : (Wasm_instr_decl.wasm_op, extra_op) Arch_extra.extended_op_gen Expr._sprog) =
 
   let sprog = Conv.prog_of_csprog sprog in
 
@@ -540,12 +540,22 @@ let compiler_back_end (type reg regx xreg rflag cond asm_op extra_op)
     Format.eprintf "/* -------------------------------------------------------------------- */@.";
     Format.eprintf "/* START make cast explicit */@."
   end;
-  let ((funcs, _) as sprog) = Explicit_cast.make_explicit (module Arch) gd sprog in
+  let sprog = Explicit_cast.make_explicit (module Arch) gd sprog in
   if !debug then begin
     Format.fprintf Format.std_formatter "%a\n%!" (Printer.pp_sprog ~debug:!debug Arch.pointer_data Arch.msf_size Arch.asmOp) sprog;
     Format.eprintf "/* END make cast explicit */@.";
     Format.eprintf "/* -------------------------------------------------------------------- */@."
   end;
 
-  ignore funcs;
-  hierror ~loc:Lnone ~kind:"WASM backend" "the WASM backend is not implemented"
+  if !debug then begin
+    Format.eprintf "/* -------------------------------------------------------------------- */@.";
+    Format.eprintf "/* START jasmin to wasm */@."
+  end;
+  let wprog = Jasmin_to_wasm.compile_prog (module Arch) sprog in
+  if !debug then begin
+    Format.fprintf Format.std_formatter "%a\n%!" Pp_wasm_ast.pp_module wprog;
+    Format.eprintf "/* END jasmin to wasm */@.";
+    Format.eprintf "/* -------------------------------------------------------------------- */@."
+  end;
+
+  wprog

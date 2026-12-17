@@ -59,9 +59,8 @@ let get_arch_module arch call_conv : (module Arch_full.Arch) =
                   | WASM -> hierror ~loc:Lnone ~kind:"compiler error" ~internal:true
                               "Wasm arch cannot be instantiate with get_arch_module")))
 
-let get_arch_module_wasm arch : (module Arch_full.Arch_wasm) =
-  (module Arch_full.Arch_from_Core_arch_wasm
-            ((val match arch with
-                  | WASM -> (module Core_arch_WASM : Arch_full.Core_arch_wasm)
-                  | _ -> hierror ~loc:Lnone ~kind:"compiler error" ~internal:true
-                          "Except Wasm, arch module cannot be instantiate with get_arch_module_wasm")))
+let get_arch_module_wasm arch : (module Arch_full.Arch_wasm with type asm_op = Wasm_instr_decl.wasm_op) =
+  match arch with
+  | WASM -> (module Arch_full.Arch_from_Core_arch_wasm (Core_arch_WASM))
+  | _ -> hierror ~loc:Lnone ~kind:"compiler error" ~internal:true
+          "Except Wasm, arch module cannot be instantiate with get_arch_module_wasm"
