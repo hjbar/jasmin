@@ -1,0 +1,21 @@
+inline fn overlay_f () -> stack u64[1] {
+  stack u64[1] s;
+  reg u64 z = 0;
+  s[0] = z;
+  return s;
+}
+
+#[stacksize = 40]
+export fn main_test (reg u64 x) -> reg u64 {
+  #[overlay = myoverlay] stack u64[5] s2;
+  #[overlay = myoverlay] stack u64[1] s;
+  reg u64 i z;
+  z = 0;
+  s = overlay_f();
+  i = s[0];
+  s2[0] = z; s2[4] = z;
+  z = s2[0];
+  i += z;
+  i += x;
+  return i;
+}

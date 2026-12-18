@@ -1,0 +1,14 @@
+#[stacksize = 40]
+export fn main_test (reg u64 x) -> reg u64 {
+  #[overlay = myoverlay] stack u64[1] s;
+  #[overlay = myoverlay] stack u64[5] s2;
+  reg u64 i z;
+  z = 0;
+  s[0] = z;
+  i = s[0];
+  s2[0] = z; s2[4] = z;
+  z = s2[0];
+  i += z;
+  i += x;
+  return i;
+}

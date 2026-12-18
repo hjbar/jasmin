@@ -1,0 +1,15 @@
+inline fn inc(reg u64 x, inline u64 g) -> reg u64, inline u64 {
+  x += 1;
+  g += 1;
+  return x, g;
+}
+
+export fn main_test(reg u64 a) -> reg u64 {
+  inline u64 i = 0;
+  reg u64 b = 12 + i;
+  while (a < b) {
+    a, i = inc(a, 0);
+    a += i;
+  }
+  return a;
+}

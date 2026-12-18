@@ -1,0 +1,6 @@
+export
+fn main_test(reg u64 x) -> reg u64 {
+  x = x;
+  x = -x;
+  return x;
+}
