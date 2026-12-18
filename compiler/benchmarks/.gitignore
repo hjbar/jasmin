@@ -1,0 +1,8 @@
+*log*
+*latex*.txt
+*.s
+*.o
+*.exe
+*.wat
+*.wasm
+a.out.*

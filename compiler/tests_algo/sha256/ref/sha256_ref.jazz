@@ -1,0 +1,6 @@
+require "../../../benchmarks/sha256/ref/sha256_ref.jazz"
+
+export fn main_test(reg u64 hash input input_length) -> reg u64 {
+  reg u64 x = jade_hash_sha256_amd64_ref(hash, input, input_length);
+  return x;
+}

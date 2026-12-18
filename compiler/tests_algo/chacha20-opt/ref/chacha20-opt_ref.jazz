@@ -1,0 +1,6 @@
+require "../../../benchmarks/chacha20-opt/ref/chacha20-opt_ref.jazz"
+
+export fn main_test(reg u64 stream stream_length nonce key) -> reg u64 {
+  reg u64 x = jade_stream_chacha_chacha20_amd64_ref(stream, stream_length, nonce, key);
+  return x;
+}
