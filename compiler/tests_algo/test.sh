@@ -50,8 +50,12 @@ CHACHA20XOR_OPT="$ROOT_DIR/chacha20xor-opt"
 CHACHA20XORAVX="$ROOT_DIR/chacha20xoravx"
 CHACHA20XORAVX_OPT="$ROOT_DIR/chacha20xoravx-opt"
 
+SHIFT_32="$ROOT_DIR/shift_32"
+SHIFT_64="$ROOT_DIR/shift_64"
+
 FILES_32=(
   "$GIMLI"
+  "$SHIFT_32"
 )
 FILES_64=(
   "$SHA256"         "$SHA256_OPT"
@@ -59,6 +63,7 @@ FILES_64=(
   "$CHACHA20AVX"    "$CHACHA20AVX_OPT"
   "$CHACHA20XOR"    "$CHACHA20XOR_OPT"
   "$CHACHA20XORAVX" "$CHACHA20XORAVX_OPT"
+  "$SHIFT_64"
 )
 FILES_ALL=("${FILES_32[@]}" "${FILES_64[@]}")
 
@@ -446,6 +451,16 @@ run_tests "$CHACHA20XOR" 64 4 "${VALUES[@]}"
 run_tests "$CHACHA20XOR_OPT" 64 4 "${VALUES[@]}"
 run_tests "$CHACHA20XORAVX" 64 4 "${VALUES[@]}"
 run_tests "$CHACHA20XORAVX_OPT" 64 4 "${VALUES[@]}"
+
+
+# SHIFT_32
+VALUES=(0 1 10 42 100 -1 -10 -42 -100)
+run_tests "$SHIFT_32" 32 1 "${VALUES[@]}"
+
+
+# SHIFT_64
+VALUES=(0 1 10 42 100 -1 -10 -42 -100)
+run_tests "$SHIFT_64" 64 1 "${VALUES[@]}"
 
 
 # Remove build files

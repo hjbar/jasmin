@@ -1,0 +1,170 @@
+inline fn min_(reg u64 x, reg u64 y) -> reg u64 {
+  reg u64 z;
+
+  z = x;
+  if (y < x) {
+    z = y;
+  }
+
+  return z;
+}
+
+inline fn shl64(reg u64 x, reg u64 y) -> reg u64 {
+  reg u64 cnt;
+  reg u64 r;
+
+  cnt = y & 63;
+  r = #SHLX_64(x, cnt);
+
+  return r;
+}
+
+inline fn shr64_u(reg u64 x, reg u64 y) -> reg u64 {
+  reg u64 cnt;
+  reg u64 r;
+
+  cnt = y & 63;
+  r = #SHRX_64(x, cnt);
+
+  return r;
+}
+
+inline fn shr64_s(reg u64 x, reg u64 y) -> reg u64 {
+  reg u64 cnt;
+  reg u64 r;
+
+  cnt = y & 63;
+  r = #SARX_64(x, cnt);
+
+  return r;
+}
+
+inline fn rol64(reg u64 x, reg u64 y) -> reg u64 {
+  reg u8 cnt;
+  reg u64 r;
+
+  cnt = (8u) y;
+  r = x;
+  ?{}, r = #SHLD(r, x, cnt);
+
+  return r;
+}
+
+inline fn ror64(reg u64 x, reg u64 y) -> reg u64 {
+  reg u8 cnt;
+  reg u64 r;
+
+  cnt = (8u) y;
+  r = x;
+  ?{}, r = #SHRD(r, x, cnt);
+
+  return r;
+}
+
+export
+fn main_test(reg u64 x) -> reg u64 {
+  reg u64 y;
+  reg u64 z;
+  reg u64 v;
+  reg u64 res;
+
+  res = 0;
+
+  y = x;
+  v = 1;
+  y = shl64(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = shl64(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 63;
+  z = min_(z, v);
+  y = shl64(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = shl64(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = shr64_u(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = shr64_u(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 63;
+  z = min_(z, v);
+  y = shr64_u(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = shr64_u(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = shr64_s(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = shr64_s(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 63;
+  z = min_(z, v);
+  y = shr64_s(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = shr64_s(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = rol64(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = rol64(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 63;
+  z = min_(z, v);
+  y = rol64(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = rol64(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = ror64(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = ror64(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 63;
+  z = min_(z, v);
+  y = ror64(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = ror64(y, v);
+  res += y;
+
+  x = res;
+  return x;
+}

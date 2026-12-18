@@ -1,0 +1,170 @@
+inline fn min_(reg u32 x, reg u32 y) -> reg u32 {
+  reg u32 z;
+
+  z = x;
+  if (y < x) {
+    z = y;
+  }
+
+  return z;
+}
+
+inline fn shl32(reg u32 x, reg u32 y) -> reg u32 {
+  reg u32 cnt;
+  reg u32 r;
+
+  cnt = y & 31;
+  r = #SHLX_32(x, cnt);
+
+  return r;
+}
+
+inline fn shr32_u(reg u32 x, reg u32 y) -> reg u32 {
+  reg u32 cnt;
+  reg u32 r;
+
+  cnt = y & 31;
+  r = #SHRX_32(x, cnt);
+
+  return r;
+}
+
+inline fn shr32_s(reg u32 x, reg u32 y) -> reg u32 {
+  reg u32 cnt;
+  reg u32 r;
+
+  cnt = y & 31;
+  r = #SARX_32(x, cnt);
+
+  return r;
+}
+
+inline fn rol32(reg u32 x, reg u32 y) -> reg u32 {
+  reg u8 cnt;
+  reg u32 r;
+
+  cnt = (8u) y;
+  r = x;
+  ?{}, r = #SHLD_32(r, x, cnt);
+
+  return r;
+}
+
+inline fn ror32(reg u32 x, reg u32 y) -> reg u32 {
+  reg u8 cnt;
+  reg u32 r;
+
+  cnt = (8u) y;
+  r = x;
+  ?{}, r = #SHRD_32(r, x, cnt);
+
+  return r;
+}
+
+export
+fn main_test(reg u32 x) -> reg u32 {
+  reg u32 y;
+  reg u32 z;
+  reg u32 v;
+  reg u32 res;
+
+  res = 0;
+
+  y = x;
+  v = 1;
+  y = shl32(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = shl32(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 31;
+  z = min_(z, v);
+  y = shl32(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = shl32(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = shr32_u(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = shr32_u(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 31;
+  z = min_(z, v);
+  y = shr32_u(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = shr32_u(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = shr32_s(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = shr32_s(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 31;
+  z = min_(z, v);
+  y = shr32_s(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = shr32_s(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = rol32(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = rol32(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 31;
+  z = min_(z, v);
+  y = rol32(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = rol32(y, v);
+  res += y;
+
+  y = x;
+  v = 1;
+  y = ror32(y, v);
+  res += y;
+  y = x;
+  v = 1;
+  y = ror32(y, v);
+  res += y;
+  y = x;
+  z = x;
+  v = 31;
+  z = min_(z, v);
+  y = ror32(y, z);
+  res += y;
+  y = x;
+  v = y;
+  y = ror32(y, v);
+  res += y;
+
+  x = res;
+  return x;
+}
