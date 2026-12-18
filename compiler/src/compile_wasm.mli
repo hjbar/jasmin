@@ -81,6 +81,5 @@ val compiler_back_end :
       and type cond = 'cond
       and type asm_op = Wasm_instr_decl.wasm_op
       and type extra_op = 'extra_op) ->
-  _ prog ->
   (Wasm_instr_decl.wasm_op, 'extra_op) Arch_extra.extended_op_gen Expr._sprog ->
   Wasm_ast.wasm_module

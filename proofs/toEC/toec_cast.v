@@ -13,7 +13,7 @@ Definition toec_cast_c (ec_cast_i : instr -> instr) (c : cmd) : cmd := (map ec_c
 Definition cast_top (ety gty : atype) (e : pexpr) : pexpr :=
   if ety == gty then e else
   match ety, gty with
-  | aword szo, aword szi => if (szo < szi)%CMP then Papp1 (Ozeroext szo szi) e else e
+  | aword szo, aword szi => if (szo < szi)%CMP then ezeroext szo szi e else e
   | _, _ => e
   end.
 

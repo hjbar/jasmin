@@ -531,21 +531,9 @@ let compiler_back_end (type reg regx xreg rflag cond extra_op)
       and type cond = cond
       and type asm_op = Wasm_instr_decl.wasm_op
       and type extra_op = extra_op)
-  ((gd, _) : _ prog)
   (sprog : (Wasm_instr_decl.wasm_op, extra_op) Arch_extra.extended_op_gen Expr._sprog) =
 
   let sprog = Conv.prog_of_csprog sprog in
-
-  if !debug then begin
-    Format.eprintf "/* -------------------------------------------------------------------- */@.";
-    Format.eprintf "/* START make cast explicit */@."
-  end;
-  let sprog = Explicit_cast.make_explicit (module Arch) gd sprog in
-  if !debug then begin
-    Format.fprintf Format.std_formatter "%a\n%!" (Printer.pp_sprog ~debug:!debug Arch.pointer_data Arch.msf_size Arch.asmOp) sprog;
-    Format.eprintf "/* END make cast explicit */@.";
-    Format.eprintf "/* -------------------------------------------------------------------- */@."
-  end;
 
   if !debug then begin
     Format.eprintf "/* -------------------------------------------------------------------- */@.";

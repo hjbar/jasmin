@@ -96,6 +96,31 @@ Definition eaddi e1 e2 : pexpr := Papp2 (Oadd Op_int) e1 e2.
 Definition esubi e1 e2 : pexpr := Papp2 (Osub Op_int) e1 e2.
 Definition elti e1 e2 : pexpr := Papp2 (Olt Cmp_int) e1 e2.
 
+Inductive ezeroext_cases :=
+| Case_ezeroext_zext_wint : Z -> ezeroext_cases
+| Case_ezeroext_zext_zext : wsize -> pexpr -> ezeroext_cases
+| Case_ezeroext_default   : ezeroext_cases.
+
+Definition case_ezeroext szo szi e :=
+  match e with
+  | Papp1 (Oword_of_int szo') (Pconst z) =>
+      if (szi == szo')%CMP && (szo < szi)%CMP
+      then Case_ezeroext_zext_wint z
+      else Case_ezeroext_default
+  | Papp1 (Ozeroext szo' szi') e' =>
+      if (szi == szo')%CMP && (szo < szi')%CMP
+      then Case_ezeroext_zext_zext szi' e'
+      else Case_ezeroext_default
+  | _ => Case_ezeroext_default
+  end.
+
+Definition ezeroext szo szi e :=
+  match case_ezeroext szo szi e with
+  | Case_ezeroext_zext_wint z => Papp1 (Oword_of_int szo) (Pconst z)
+  | Case_ezeroext_zext_zext szi' e' => Papp1 (Ozeroext szo szi') e'
+  | Case_ezeroext_default => Papp1 (Ozeroext szo szi) e
+  end.
+
 (* The type of the values of an expression. *)
 Definition type_of_expr (e:pexpr) : atype :=
   match e with

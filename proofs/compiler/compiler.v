@@ -124,7 +124,8 @@ Variant compiler_step :=
   | Linearization               : compiler_step
   | StackZeroization            : compiler_step
   | Tunneling                   : compiler_step
-  | Assembly                    : compiler_step.
+  | Assembly                    : compiler_step
+  | WasmCast                    : compiler_step.
 
 (* This is a list of the compiler passes. It is defined in Coq so that we can
    show that it is exhaustive (cf. [compiler_step_list_complete]).
@@ -163,6 +164,7 @@ Definition compiler_step_list := [::
   ; StackZeroization
   ; Tunneling
   ; Assembly
+  ; WasmCast
 ].
 
 HB.instance Definition _ := hasDecEq.Build compiler_step compiler_step_eqb_OK.

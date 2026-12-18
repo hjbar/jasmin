@@ -159,7 +159,7 @@ let main_wasm infile =
       let e = Conv.error_of_cerror (Printer.pp_err ~debug:!debug) e in
       raise (HiError e)
     | Utils0.Ok sprog ->
-      let wprog = Compile_wasm.compiler_back_end (module Arch) prog sprog in
+      let wprog = Compile_wasm.compiler_back_end (module Arch) sprog in
 
       if !outfile <> "" then begin
         BatFile.with_file_out !outfile (fun out ->
